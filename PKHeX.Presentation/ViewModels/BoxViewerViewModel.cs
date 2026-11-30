@@ -312,6 +312,22 @@ public partial class BoxViewerViewModel : ViewModelBase, IBoxNavigator, ISlotPre
         _detachedViewer?.LoadBox(_detachedViewer.CurrentBox);
     }
 
+    /// <summary>
+    /// Removes the slot highlight, here and in the paired embedded/detached viewer. Use it after an
+    /// operation that moved Pokémon between slots, when the old cursor position has no meaning.
+    /// </summary>
+    public void ClearSelection()
+    {
+        if (_embeddedViewer is not null)
+        {
+            _embeddedViewer.ClearSelection();
+            return;
+        }
+        SelectedIndex = -1;
+        if (_detachedViewer is not null)
+            _detachedViewer.SelectedIndex = -1;
+    }
+
     public event Action<int, int>? SlotActivated;
     public event Action<int, int>? ViewSlotRequested;
     public event Action<int, int>? SetSlotRequested;
