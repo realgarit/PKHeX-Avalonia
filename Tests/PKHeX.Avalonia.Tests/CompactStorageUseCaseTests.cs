@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using PKHeX.Application.UseCases;
 using PKHeX.Core;
 
@@ -40,5 +41,32 @@ public class CompactStorageUseCaseTests
     {
         var sav = new SAV6XY();
         Assert.False(new CompactStorageUseCase().Execute(sav));
+    }
+
+    [Fact]
+    public void Execute_LetsGoGapBeforePartyMember_RepointsThePartyPointer()
+    {
+        // Build a save whose first party pointer is list slot 3. The header is parsed when the save
+        // is constructed, so the pointer is written to the block and the save is reloaded.
+        var seed = LgpeTrainerWorkflowTests.CreateSave();
+        for (int i = 0; i < 3; i++)
+            seed.SetBoxSlotAtIndex(CreatePikachu(), i);
+        seed.SetBoxSlotAtIndex(new PB7 { Species = (ushort)Species.Eevee, CurrentLevel = 7 }, 3);
+        BinaryPrimitives.WriteUInt16LittleEndian(seed.Blocks.Storage.Data, 3);
+        var sav = new SAV7b(seed.Write());
+        Assert.True(sav.GetBoxSlotFlags(3).HasFlag(StorageSlotSource.Party1));
+        Assert.Equal((ushort)Species.Eevee, sav.GetPartySlotAtIndex(0).Species);
+
+        sav.SetBoxSlotAtIndex(sav.BlankPKM, 1); // a gap before the party member
+
+        Assert.True(new CompactStorageUseCase().Execute(sav));
+
+        // The party member moved up one list slot and its pointer followed it.
+        Assert.True(sav.GetBoxSlotFlags(2).HasFlag(StorageSlotSource.Party1));
+        Assert.False(sav.GetBoxSlotFlags(3).HasFlag(StorageSlotSource.Party1));
+        Assert.Equal((ushort)Species.Eevee, sav.GetBoxSlotAtIndex(2).Species);
+        var member = sav.GetPartySlotAtIndex(0);
+        Assert.Equal((ushort)Species.Eevee, member.Species);
+        Assert.Equal(7, member.CurrentLevel);
     }
 }

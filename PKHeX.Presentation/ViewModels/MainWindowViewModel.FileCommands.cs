@@ -99,15 +99,20 @@ public partial class MainWindowViewModel
     /// <summary>
     /// Compacts formats whose storage must be a gapless list (Let's Go) before they are written.
     /// When slots moved, the open views and the undo history still point at the old slot positions,
-    /// so both are reset from the compacted save.
+    /// so both are reset from the compacted save and the save is marked as edited.
     /// </summary>
     private void CompactStorageBeforeWrite()
     {
         if (CurrentSave is not { } sav || !new CompactStorageUseCase().Execute(sav))
             return;
 
+        // The compaction changed the save. A successful write clears the flag again; a failed
+        // write must not leave a changed save marked as clean.
+        sav.State.Edited = true;
         _undoRedo.Initialize(sav);
         BoxViewer?.RefreshCurrentBox();
+        // The slots moved up, so the old highlight would now sit on a different Pokémon.
+        BoxViewer?.ClearSelection();
         PartyViewer?.RefreshParty();
     }
 
