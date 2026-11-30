@@ -46,9 +46,12 @@ public sealed class PK1 : GBPKML, IPersonalType
 
     // We (PKHeX) internally manage as single-entry lists in temp buffers.
     public override int WriteDecryptedDataStored(Span<byte> destination) => PokeList1.WrapSingle(this, destination);
+    public override int WriteRawDataStored(Span<byte> destination) => WriteDecryptedDataStored(destination);
     public override void WriteEncryptedDataStored(Span<byte> destination) => WriteDecryptedDataStored(destination);
+    public override void WriteEncryptedDataStoredRaw(Span<byte> destination) => WriteDecryptedDataStored(destination);
     public override void WriteDecryptedDataParty(Span<byte> destination) => WriteDecryptedDataStored(destination);
     public override void WriteEncryptedDataParty(Span<byte> destination) => WriteDecryptedDataStored(destination);
+    public override void WriteEncryptedDataPartyRaw(Span<byte> destination) => WriteDecryptedDataStored(destination);
     public override void WriteDecryptedDataParty(Span<byte> stored, Span<byte> party) => WriteDecryptedDataStored(stored);
     public override void WriteEncryptedDataParty(Span<byte> stored, Span<byte> party) => WriteDecryptedDataStored(stored);
 
@@ -182,9 +185,18 @@ public sealed class PK1 : GBPKML, IPersonalType
 
     public PK7 ConvertToPK7()
     {
+        var (version, lang) = EntityConverter.Bank.StartTransfer(this);
+        return ConvertToPK7(version, lang);
+    }
+
+    public PK7 ConvertToPK7(GameVersion version, int lang)
+    {
+        if (version.IsGen2())
+            return ConvertToPK2().ConvertToPK7(version, lang);
+
         var rnd = Util.Rand;
-        var lang = TransferLanguage(RecentTrainerCache.Language);
-        var version = EntityConverter.VirtualConsoleSourceGen1;
+
+        // Don't fully trust the input arguments.
         if ((lang == 1) != Japanese)
             lang = Japanese ? 1 : 2;
         if (version == GameVersion.BU && !Japanese)

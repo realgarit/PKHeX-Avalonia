@@ -194,7 +194,7 @@ public partial class BatchEditorViewModel : ViewModelBase, IDisposable
 
             Results = plan.Editor.GetEditorResults(plan.Sets);
             var undoSlots = GetUndoSlots(plan.Changes);
-            var importSettings = default(EntityImportSettings) with { UpdateRecord = EntityImportOption.Disable };
+            var importSettings = default(EntityImportSettings).Without(EntityImportFlags.Records);
             var token = _undoRedo.ApplyBatch(undoSlots, _ =>
             {
                 foreach (var change in plan.Changes)

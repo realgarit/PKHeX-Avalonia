@@ -30,8 +30,8 @@ public sealed class EntityConverterSettingsTests : IDisposable
 {
     private readonly EntityCompatibilitySetting _originalAllowIncompatibleConversion = EntityConverter.AllowIncompatibleConversion;
     private readonly EntityRejuvenationSetting _originalRejuvenateHOME = EntityConverter.RejuvenateHOME;
-    private readonly GameVersion _originalVirtualConsoleSourceGen1 = EntityConverter.VirtualConsoleSourceGen1;
-    private readonly GameVersion _originalVirtualConsoleSourceGen2 = EntityConverter.VirtualConsoleSourceGen2;
+    private readonly GameVersion _originalVirtualConsoleSourceGen1 = EntityConverter.Bank.FallbackSourceGen1;
+    private readonly GameVersion _originalVirtualConsoleSourceGen2 = EntityConverter.Bank.FallbackSourceGen2;
     private readonly bool _originalRetainMetDateTransfer45 = EntityConverter.RetainMetDateTransfer45;
     private readonly bool _originalIsPreferredTransferVirtualHOME = EntityConverter.IsPreferredTransferVirtualHOME;
 
@@ -39,8 +39,8 @@ public sealed class EntityConverterSettingsTests : IDisposable
     {
         EntityConverter.AllowIncompatibleConversion = _originalAllowIncompatibleConversion;
         EntityConverter.RejuvenateHOME = _originalRejuvenateHOME;
-        EntityConverter.VirtualConsoleSourceGen1 = _originalVirtualConsoleSourceGen1;
-        EntityConverter.VirtualConsoleSourceGen2 = _originalVirtualConsoleSourceGen2;
+        EntityConverter.Bank.FallbackSourceGen1 = _originalVirtualConsoleSourceGen1;
+        EntityConverter.Bank.FallbackSourceGen2 = _originalVirtualConsoleSourceGen2;
         EntityConverter.RetainMetDateTransfer45 = _originalRetainMetDateTransfer45;
         EntityConverter.IsPreferredTransferVirtualHOME = _originalIsPreferredTransferVirtualHOME;
     }
@@ -60,8 +60,8 @@ public sealed class EntityConverterSettingsTests : IDisposable
     {
         Assert.Equal(EntityCompatibilitySetting.AllowIncompatibleAll, EntityConverter.AllowIncompatibleConversion);
         Assert.Equal(EntityRejuvenationSetting.None, EntityConverter.RejuvenateHOME);
-        Assert.Equal(GameVersion.YW, EntityConverter.VirtualConsoleSourceGen1);
-        Assert.Equal(GameVersion.GD, EntityConverter.VirtualConsoleSourceGen2);
+        Assert.Equal(GameVersion.YW, EntityConverter.Bank.FallbackSourceGen1);
+        Assert.Equal(GameVersion.GD, EntityConverter.Bank.FallbackSourceGen2);
         Assert.True(EntityConverter.RetainMetDateTransfer45);
         Assert.True(EntityConverter.IsPreferredTransferVirtualHOME);
     }
@@ -88,8 +88,8 @@ public sealed class EntityConverterSettingsTests : IDisposable
 
         Assert.Equal(EntityCompatibilitySetting.DisallowIncompatible, EntityConverter.AllowIncompatibleConversion);
         Assert.Equal(EntityRejuvenationSetting.MissingDataHOME, EntityConverter.RejuvenateHOME);
-        Assert.Equal(GameVersion.RD, EntityConverter.VirtualConsoleSourceGen1);
-        Assert.Equal(GameVersion.SI, EntityConverter.VirtualConsoleSourceGen2);
+        Assert.Equal(GameVersion.RD, EntityConverter.Bank.FallbackSourceGen1);
+        Assert.Equal(GameVersion.SI, EntityConverter.Bank.FallbackSourceGen2);
         Assert.False(EntityConverter.RetainMetDateTransfer45);
         Assert.False(EntityConverter.IsPreferredTransferVirtualHOME);
     }
