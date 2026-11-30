@@ -431,7 +431,12 @@ public partial class PokemonEditorViewModel : ViewModelBase
             EvSPD = _pk.EV_SPD;
             EvSPE = _pk.EV_SPE;
 
+            // Widen the AV input limit before assigning values so an out-of-range stored AV is not clamped.
             var awakened = _pk as IAwakened;
+            _loadedAwakeningMaximum = awakened is null ? (byte)0 : Math.Max(
+                Math.Max(Math.Max(awakened.AV_HP, awakened.AV_ATK), Math.Max(awakened.AV_DEF, awakened.AV_SPA)),
+                Math.Max(awakened.AV_SPD, awakened.AV_SPE));
+            OnPropertyChanged(nameof(MaxAV));
             AvHP = awakened?.AV_HP ?? 0;
             AvATK = awakened?.AV_ATK ?? 0;
             AvDEF = awakened?.AV_DEF ?? 0;
@@ -511,6 +516,7 @@ public partial class PokemonEditorViewModel : ViewModelBase
             OnPropertyChanged(nameof(ShowStatAlignment));
             OnPropertyChanged(nameof(HasHyperTraining));
             OnPropertyChanged(nameof(HasAwakeningValues));
+            OnPropertyChanged(nameof(ShowClearEVs));
             OnPropertyChanged(nameof(CanHyperTrain));
             OnPropertyChanged(nameof(Tsv));
             OnPropertyChanged(nameof(PokemonGenderList));

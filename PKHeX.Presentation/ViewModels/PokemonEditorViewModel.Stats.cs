@@ -56,27 +56,27 @@ public partial class PokemonEditorViewModel
 
     // EVs
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal))]
+    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal), nameof(ShowClearEVs))]
     private int _evHP;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal))]
+    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal), nameof(ShowClearEVs))]
     private int _evATK;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal))]
+    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal), nameof(ShowClearEVs))]
     private int _evDEF;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal))]
+    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal), nameof(ShowClearEVs))]
     private int _evSPA;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal))]
+    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal), nameof(ShowClearEVs))]
     private int _evSPD;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal))]
+    [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(EVTotal), nameof(ShowClearEVs))]
     private int _evSPE;
 
     // Awakening Values: Let's Go (PB7) has no EVs; its stat bonus comes from 0-200 AVs instead.
@@ -149,7 +149,14 @@ public partial class PokemonEditorViewModel
     /// stay 0 to be legal, so the EV inputs are hidden rather than shown next to the AVs.
     /// </summary>
     public bool HasAwakeningValues => _pk is IAwakened;
-    public int MaxAV => AwakeningUtil.AwakeningMax;
+    /// <summary>Legal maximum is 200; HaX or an already-stored larger value widens it so loading never clamps data.</summary>
+    public int MaxAV => IsHaXMode ? byte.MaxValue : Math.Max(AwakeningUtil.AwakeningMax, _loadedAwakeningMaximum);
+    private byte _loadedAwakeningMaximum;
+    /// <summary>
+    /// The EV column is hidden for Awakening Value formats, but stored EVs make such a Pokémon
+    /// illegal. Clear EVs stays available while any are stored, so the Pokémon can be repaired.
+    /// </summary>
+    public bool ShowClearEVs => !HasAwakeningValues || EVTotal > 0;
     public int AVTotal => AvHP + AvATK + AvDEF + AvSPA + AvSPD + AvSPE;
 
     public bool HasCharacteristic => _pk.Characteristic >= 0 && _pk.Characteristic < GameInfo.Strings.characteristics.Length;
@@ -222,6 +229,9 @@ public partial class PokemonEditorViewModel
         }
 
         _pk.ResetPartyStats();
+        // Let's Go stores its CP; it depends on level, IVs, nature and AVs, so keep it in step.
+        if (_pk is PB7 pb)
+            pb.ResetCP();
     }
 
     [RelayCommand]
@@ -257,7 +267,8 @@ public partial class PokemonEditorViewModel
         AvSPE = 0;
     }
 
-    private static byte ClampAwakening(int value) => (byte)Math.Clamp(value, 0, AwakeningUtil.AwakeningMax);
+    // Writes are limited to the current input maximum, which never falls below a loaded value.
+    private byte ClampAwakening(int value) => (byte)Math.Clamp(value, 0, MaxAV);
 
     // Stat Alignment changes the displayed stats (gen8+ stores it independently of Nature).
     partial void OnStatAlignmentChanged(int value) { if (!_isLoading) { _pk.StatAlignment = (Nature)value; RecalculateStats(); Validate(); } }

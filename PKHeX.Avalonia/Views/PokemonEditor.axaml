@@ -291,7 +291,7 @@
                                                 ToolTip.Tip="{loc:Loc PokemonEditor_MaxIvsTooltip}"
                                                 AutomationProperties.Name="{loc:Loc PokemonEditor_ColMax}" />
                                         <Button Content="{loc:Loc PokemonEditor_ColClear}" Command="{Binding ClearEVsCommand}"
-                                                IsVisible="{Binding !HasAwakeningValues}"
+                                                IsVisible="{Binding ShowClearEVs}"
                                                 FontSize="10" Padding="5,1" Height="22"
                                                 ToolTip.Tip="{loc:Loc PokemonEditor_ClearEvsTooltip}"
                                                 AutomationProperties.Name="{loc:Loc PokemonEditor_ColClear}" />
