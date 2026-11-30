@@ -386,7 +386,7 @@ public class BatchEditorTests(ITestOutputHelper output)
     {
         var sav = new SAV4Pt();
         var pk = new PK4 { Species = 1 }; pk.CurrentLevel = 5;
-        sav.SetBoxSlotAtIndex(pk, 0, 0, EntityImportSettings.None); // insert without touching the dex
+        sav.SetBoxSlotAtIndex(pk, 0, 0, EntityImportSettings.SlotTransition); // valid checksum, without touching the dex
         Assert.False(sav.GetCaught(1));
 
         var vm = new BatchEditorViewModel(sav, DialogMock().Object);

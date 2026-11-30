@@ -18,10 +18,7 @@ public static class StartupUtil
 
         settings.SaveLanguage.Apply();
 
-        var write = settings.SlotWrite;
-        SaveFile.SetUpdateDex = write.SetUpdateDex ? EntityImportOption.Enable : EntityImportOption.Disable;
-        SaveFile.SetUpdatePKM = write.SetUpdatePKM ? EntityImportOption.Enable : EntityImportOption.Disable;
-        SaveFile.SetUpdateRecords = write.SetUpdateRecords ? EntityImportOption.Enable : EntityImportOption.Disable;
+        SaveFile.DefaultImportFlags = settings.SlotWrite.GetImportFlags();
         CommonEdits.ShowdownSetIVMarkings = settings.Import.ApplyMarkings;
         CommonEdits.ShowdownSetBehaviorNature = settings.Import.ApplyStatAlignment;
         ParseSettings.Initialize(settings.Legality);
@@ -30,8 +27,10 @@ public static class StartupUtil
         EntityConverter.AllowIncompatibleConversion = converter.AllowIncompatibleConversion;
         EntityConverter.RejuvenateHOME = converter.AllowGuessRejuvenateHOME;
         EntityConverter.IsPreferredTransferVirtualHOME = converter.IsPreferredTransferVirtualHOME;
-        EntityConverter.VirtualConsoleSourceGen1 = converter.VirtualConsoleSourceGen1;
-        EntityConverter.VirtualConsoleSourceGen2 = converter.VirtualConsoleSourceGen2;
+        EntityConverter.Bank.FallbackSourceGen1 = converter.VirtualConsoleSourceGen1;
+        EntityConverter.Bank.FallbackSourceGen2 = converter.VirtualConsoleSourceGen2;
+        EntityConverter.Bank.Trainers.Clear();
+        EntityConverter.Bank.Trainers.AddRange(converter.BankTrainers);
         EntityConverter.RetainMetDateTransfer45 = converter.RetainMetDateTransfer45;
 
         var mgdb = settings.LocalResources.GetMGDatabasePath();
