@@ -103,7 +103,8 @@ public partial class HallOfFameEditorViewModel : ViewModelBase, ICloseableDialog
     [RelayCommand]
     private void Refresh() => LoadEntries();
 
-    private bool CanDeleteEntry() => SelectedEntry is not null;
+    /// <summary>Entry 0 is the permanent first-clear record; like upstream, it cannot be deleted.</summary>
+    private bool CanDeleteEntry() => SelectedEntry is { Index: > 0 };
 
     /// <summary>
     /// Removes the selected entry the way the game does: later entries shift down one slot, so the
@@ -112,7 +113,7 @@ public partial class HallOfFameEditorViewModel : ViewModelBase, ICloseableDialog
     [RelayCommand(CanExecute = nameof(CanDeleteEntry))]
     private void DeleteEntry()
     {
-        if (_fame is null || SelectedEntry is not { } entry)
+        if (_fame is null || SelectedEntry is not { Index: > 0 } entry)
             return;
 
         _fame.ClearEntry(entry.Index);
@@ -126,7 +127,9 @@ public partial class HallOfFameEditorViewModel : ViewModelBase, ICloseableDialog
         if (_clone is null)
             return;
 
-        _source.CopyChangesFrom(_clone);
+        // A Save without edits must not touch the save or mark it edited.
+        if (!_clone.Data.SequenceEqual(_source.Data))
+            _source.CopyChangesFrom(_clone);
         CloseRequested?.Invoke();
     }
 
@@ -170,7 +173,11 @@ public partial class HallOfFameEntryViewModel : ViewModelBase
 
     public int Index { get; }
     public HallOfFameEditorViewModel Owner { get; }
-    public int MaxClearNumber => HallOfFame6.MaxComplete;
+    /// <summary>
+    /// The clear number is a 14-bit field. The control covers the whole field (not the in-game
+    /// maximum of <see cref="HallOfFame6.MaxComplete"/>) so that showing a stored value never coerces it.
+    /// </summary>
+    public int MaxClearNumber => 0x3FFF;
 
     public string Title => ClearNumber == 0
         ? LocalizedStrings.Instance["HallOfFameEditor_FirstClear"]
@@ -198,7 +205,9 @@ public partial class HallOfFameEntryViewModel : ViewModelBase
         if (_isLoading)
             return;
         var info = ReadIndex(_fame, Index);
-        info.ClearIndex = (uint)Math.Clamp(value, 0, HallOfFame6.MaxComplete);
+        var clear = (uint)Math.Clamp(value, 0, MaxClearNumber);
+        if (info.ClearIndex != clear)
+            info.ClearIndex = clear;
     }
 
     partial void OnDateChanged(DateTimeOffset? value)
@@ -208,6 +217,8 @@ public partial class HallOfFameEntryViewModel : ViewModelBase
         // The year is stored as an 8-bit offset from 2000.
         var year = Math.Clamp(date.Year, 2000, 2255);
         var info = ReadIndex(_fame, Index);
+        if (info.Year == (uint)(year - 2000) && info.Month == (uint)date.Month && info.Day == (uint)date.Day)
+            return;
         info.Year = (uint)(year - 2000);
         info.Month = (uint)date.Month;
         info.Day = (uint)date.Day;
@@ -317,7 +328,18 @@ public partial class HallOfFameMemberViewModel : ViewModelBase
 
     [ObservableProperty]
     private int _level;
-    partial void OnLevelChanged(int value) => Edit(e => e.Level = (uint)Math.Clamp(value, 1, 100));
+    partial void OnLevelChanged(int value) => Edit(e =>
+    {
+        var level = (uint)Math.Clamp(value, 0, MaxLevel);
+        if (e.Level != level)
+            e.Level = level;
+    });
+
+    /// <summary>
+    /// The level is a 7-bit field. The control covers the whole field so that showing a stored
+    /// value outside 1-100 never coerces it.
+    /// </summary>
+    public int MaxLevel => 127;
 
     [ObservableProperty]
     private int _heldItem;

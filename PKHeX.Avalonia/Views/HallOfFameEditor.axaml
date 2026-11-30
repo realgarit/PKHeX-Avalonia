@@ -154,7 +154,7 @@
                                         </StackPanel>
                                         <StackPanel Grid.Row="2" Grid.Column="2" Spacing="4" Margin="0,0,0,8">
                                             <TextBlock Text="{loc:Loc PokemonEditor_Level}" />
-                                            <NumericUpDown Value="{Binding Level}" Minimum="1" Maximum="100" FormatString="0"
+                                            <NumericUpDown Value="{Binding Level}" Minimum="0" Maximum="{Binding MaxLevel}" FormatString="0"
                                                            AutomationProperties.Name="{loc:Loc PokemonEditor_Level}" />
                                         </StackPanel>
 
@@ -206,12 +206,12 @@
                                         <Grid Grid.Row="7" Grid.ColumnSpan="3" ColumnDefinitions="*,12,*,12,*">
                                             <StackPanel Spacing="4">
                                                 <TextBlock Text="{loc:Loc PokemonEditor_Tid}" />
-                                                <NumericUpDown Value="{Binding TID16}" Minimum="0" Maximum="65535" FormatString="0"
+                                                <NumericUpDown Value="{Binding TID16}" Minimum="0" Maximum="65535" FormatString="0" ShowButtonSpinner="False"
                                                                AutomationProperties.Name="{loc:Loc PokemonEditor_Tid}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Spacing="4">
                                                 <TextBlock Text="{loc:Loc PokemonEditor_Sid}" />
-                                                <NumericUpDown Value="{Binding SID16}" Minimum="0" Maximum="65535" FormatString="0"
+                                                <NumericUpDown Value="{Binding SID16}" Minimum="0" Maximum="65535" FormatString="0" ShowButtonSpinner="False"
                                                                AutomationProperties.Name="{loc:Loc PokemonEditor_Sid}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="4" Spacing="4">

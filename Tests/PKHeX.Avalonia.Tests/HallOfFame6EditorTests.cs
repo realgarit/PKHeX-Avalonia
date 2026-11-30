@@ -89,14 +89,89 @@ public class HallOfFame6EditorTests
     [Fact]
     public void DeleteEntry_ShiftsLaterEntriesDown()
     {
+        var sav = CreateSaveWithEntries((ushort)Species.Chespin, (ushort)Species.Froakie, (ushort)Species.Fennekin);
+        var vm = CreateViewModel(sav);
+
+        vm.SelectedEntry = vm.Entries[1];
+        vm.DeleteEntryCommand.Execute(null);
+
+        Assert.Equal(2, vm.Entries.Count);
+        Assert.Equal((int)Species.Chespin, vm.Entries[0].Members[0].Species);
+        Assert.Equal(1, vm.Entries[1].Index);
+        Assert.Equal((int)Species.Fennekin, vm.Entries[1].Members[0].Species);
+    }
+
+    [Fact]
+    public void DeleteEntry_IsUnavailableForTheFirstClearEntry()
+    {
         var sav = CreateSaveWithEntries((ushort)Species.Chespin, (ushort)Species.Froakie);
         var vm = CreateViewModel(sav);
 
         vm.SelectedEntry = vm.Entries[0];
+        Assert.False(vm.DeleteEntryCommand.CanExecute(null));
         vm.DeleteEntryCommand.Execute(null);
 
-        var remaining = Assert.Single(vm.Entries);
-        Assert.Equal(0, remaining.Index);
-        Assert.Equal((int)Species.Froakie, remaining.Members[0].Species);
+        Assert.Equal(2, vm.Entries.Count);
+        Assert.Equal((int)Species.Chespin, vm.Entries[0].Members[0].Species);
+
+        vm.SelectedEntry = vm.Entries[1];
+        Assert.True(vm.DeleteEntryCommand.CanExecute(null));
+    }
+
+    [Theory]
+    [InlineData(0u, 16383u)]
+    [InlineData(127u, 12000u)]
+    public void OpenAndSave_PreservesStoredOutOfRangeValues(uint level, uint clearNumber)
+    {
+        var sav = CreateSaveWithEntries((ushort)Species.Chespin);
+        new HallFame6Entity(sav.HallOfFame.GetEntity(0, 0), sav.Language).Level = level;
+        new HallFame6Index(sav.HallOfFame.GetEntry(0)[^HallFame6Index.SIZE..]).ClearIndex = clearNumber;
+        var before = sav.Data.ToArray();
+
+        var vm = CreateViewModel(sav);
+        var entry = vm.Entries[0];
+        var member = entry.Members[0];
+
+        // The bound controls span the whole stored field, so they have nothing to coerce.
+        Assert.Equal((int)level, member.Level);
+        Assert.Equal((int)clearNumber, entry.ClearNumber);
+        Assert.InRange(member.Level, 0, member.MaxLevel);
+        Assert.InRange(entry.ClearNumber, 0, entry.MaxClearNumber);
+        vm.SelectedEntry = entry;
+        entry.SelectedMember = member;
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(before, sav.Data.ToArray());
+    }
+
+    [Fact]
+    public void Save_WithoutEdits_LeavesTheSaveUntouchedAndUnedited()
+    {
+        var sav = CreateSaveWithEntries((ushort)Species.Chespin, (ushort)Species.Froakie);
+        var before = sav.Data.ToArray();
+        var edited = sav.State.Edited;
+
+        var vm = CreateViewModel(sav);
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(before, sav.Data.ToArray());
+        Assert.Equal(edited, sav.State.Edited);
+    }
+
+    [Fact]
+    public void Save_AfterEditAndRevert_DoesNotMarkTheSaveEdited()
+    {
+        var sav = CreateSaveWithEntries((ushort)Species.Chespin);
+        var before = sav.Data.ToArray();
+        var edited = sav.State.Edited;
+
+        var vm = CreateViewModel(sav);
+        var member = vm.Entries[0].Members[0];
+        member.Level = 64;
+        member.Level = 50;
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(before, sav.Data.ToArray());
+        Assert.Equal(edited, sav.State.Edited);
     }
 }
