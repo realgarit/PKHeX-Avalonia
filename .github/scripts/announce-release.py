@@ -165,18 +165,25 @@ def changes(numbers: list[int]) -> list[str]:
         if pr.get("state") != "MERGED":
             continue
         # The post goes out under the project's name, after the merge, while PR text
-        # stays editable. Use it only when the people who last wrote it can push to
-        # the repository: the author, and the last editor of the description.
+        # stays editable. The description is trusted when the person who last wrote it
+        # can push to the repository: its last editor, or the author when nobody edited
+        # it. A maintainer who edits a contributor's description therefore vouches for
+        # its release note, and a later edit by the contributor withdraws that again.
         author = (pr.get("author") or {}).get("login")
         editor = (pr.get("editor") or {}).get("login") or author
-        if not (can_write(author) and can_write(editor)):
+        if not can_write(editor):
             print(f"::warning::#{number} left out: its text was written by {author}"
                   f"{'' if editor == author else f' and edited by {editor}'}, who cannot push here."
-                  " Post its change by hand if users should hear about it.")
+                  " Edit its description before the release, or post its change by hand.")
             continue
         note = release_note(pr.get("body") or "")
         if note is not None:
             text = note
+        elif not can_write(author):
+            # The title has no editor record, so a contributor's title is never used.
+            print(f"::warning::#{number} left out: it has no release note, and its title"
+                  f" was written by {author}, who cannot push here.")
+            continue
         elif touches_app(pr.get("files") or []):
             text = from_title(pr["title"])
         else:
