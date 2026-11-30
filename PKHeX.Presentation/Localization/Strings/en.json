@@ -917,6 +917,8 @@
   "EntralinkEditor_BlackCity": "Black City:",
   "EntralinkEditor_MissionsComplete": "Missions completed:",
   "EntralinkEditor_DeleteAllSlots": "Delete all slots",
+  "EntralinkEditor_DeleteAllTitle": "Delete all Entrée Forest slots",
+  "EntralinkEditor_DeleteAllConfirm": "Empty every Entrée Forest slot? You can undo this before saving or cancel the dialog.",
   "EntralinkEditor_PassPowers": "Pass Powers (B2W2)",
   "EntralinkEditor_Power1": "Power 1:",
   "EntralinkEditor_Power2": "Power 2:",

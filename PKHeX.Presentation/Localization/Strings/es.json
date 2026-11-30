@@ -917,6 +917,8 @@
   "EntralinkEditor_BlackCity": "Ciudad Negra:",
   "EntralinkEditor_MissionsComplete": "Misiones completadas:",
   "EntralinkEditor_DeleteAllSlots": "Borrar todas las casillas",
+  "EntralinkEditor_DeleteAllTitle": "Borrar todas las casillas del Bosque Nexo",
+  "EntralinkEditor_DeleteAllConfirm": "¿Vaciar todas las casillas del Bosque Nexo? Puedes deshacerlo antes de guardar o cancelar el diálogo.",
   "EntralinkEditor_PassPowers": "Poderes de paso (B2W2)",
   "EntralinkEditor_Power1": "Poder 1:",
   "EntralinkEditor_Power2": "Poder 2:",

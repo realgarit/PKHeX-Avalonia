@@ -917,6 +917,8 @@
   "EntralinkEditor_BlackCity": "Città Nera:",
   "EntralinkEditor_MissionsComplete": "Missioni completate:",
   "EntralinkEditor_DeleteAllSlots": "Elimina tutti gli slot",
+  "EntralinkEditor_DeleteAllTitle": "Elimina tutti gli slot della Foresta Intramondo",
+  "EntralinkEditor_DeleteAllConfirm": "Svuotare tutti gli slot della Foresta Intramondo? Puoi annullare prima di salvare o chiudere la finestra senza salvare.",
   "EntralinkEditor_PassPowers": "Poteri Pass (B2W2)",
   "EntralinkEditor_Power1": "Potere 1:",
   "EntralinkEditor_Power2": "Potere 2:",

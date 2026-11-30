@@ -917,6 +917,8 @@
   "EntralinkEditor_BlackCity": "블랙 시티:",
   "EntralinkEditor_MissionsComplete": "완료한 미션:",
   "EntralinkEditor_DeleteAllSlots": "모든 슬롯 삭제",
+  "EntralinkEditor_DeleteAllTitle": "하이링크 숲의 모든 슬롯 삭제",
+  "EntralinkEditor_DeleteAllConfirm": "하이링크 숲의 모든 슬롯을 비우시겠습니까? 저장 전에 실행 취소하거나 대화상자를 취소할 수 있습니다.",
   "EntralinkEditor_PassPowers": "패스 파워 (B2W2)",
   "EntralinkEditor_Power1": "파워 1:",
   "EntralinkEditor_Power2": "파워 2:",
