@@ -227,10 +227,8 @@ public sealed class IssueSweepRegressionTests
         {
             settings.InitializeCore();
 
-            var slotSettings = SaveFile.SetUpdateSettings;
-            Assert.Equal(EntityImportOption.Disable, slotSettings.UpdateToSaveFile);
-            Assert.Equal(EntityImportOption.Disable, slotSettings.UpdatePokeDex);
-            Assert.Equal(EntityImportOption.Disable, slotSettings.UpdateRecord);
+            // Slot conditioning and checksum refresh stay on; only the three disabled groups drop out.
+            Assert.Equal(EntityImportFlags.Condition | EntityImportFlags.Checksum, SaveFile.DefaultImportFlags);
             Assert.False(CommonEdits.ShowdownSetIVMarkings);
             Assert.True(CommonEdits.ShowdownSetBehaviorNature);
             Assert.Same(settings.Legality, ParseSettings.Settings);
