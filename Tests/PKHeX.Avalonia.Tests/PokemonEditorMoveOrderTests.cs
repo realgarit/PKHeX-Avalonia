@@ -72,13 +72,16 @@ public sealed class PokemonEditorMoveOrderTests : IDisposable
         var prepared = vm.PreparePKM().Data.ToArray();
         var list = vm.MoveList;
 
-        // An edit that does not change the learnable set must not replace the list instance,
+        // An edit that does not touch the legality inputs must not replace the list instance,
         // so the open pickers keep their items.
         vm.Nickname = vm.Nickname;
+        Assert.Same(list, vm.MoveList);
+
+        // A move edit can match another encounter and so change the learnable set. The list may
+        // then be replaced, but the selected moves and the prepared entity must not change.
         vm.Move2 = (int)Move.Thunderbolt;
         vm.Move2 = 0;
 
-        Assert.Same(list, vm.MoveList);
         Assert.Equal((int)Move.ThunderShock, vm.Move1);
         Assert.Equal(prepared, vm.PreparePKM().Data.ToArray());
     }
