@@ -72,9 +72,7 @@ public sealed class AppSettings : IProgramSettings
         if (!string.IsNullOrEmpty(DisplayLanguage))
             GameInfo.CurrentLanguage = LanguageService.GetDataLanguage(DisplayLanguage);
 
-        SaveFile.SetUpdateDex = SlotWrite.SetUpdateDex ? EntityImportOption.Enable : EntityImportOption.Disable;
-        SaveFile.SetUpdatePKM = SlotWrite.SetUpdatePKM ? EntityImportOption.Enable : EntityImportOption.Disable;
-        SaveFile.SetUpdateRecords = SlotWrite.SetUpdateRecords ? EntityImportOption.Enable : EntityImportOption.Disable;
+        SaveFile.DefaultImportFlags = SlotWrite.GetImportFlags();
         CommonEdits.ShowdownSetIVMarkings = Import.ApplyMarkings;
         CommonEdits.ShowdownSetBehaviorNature = Import.ApplyStatAlignment;
         SaveLanguage.Apply();
@@ -82,8 +80,10 @@ public sealed class AppSettings : IProgramSettings
 
         EntityConverter.AllowIncompatibleConversion = Converter.AllowIncompatibleConversion;
         EntityConverter.RejuvenateHOME              = Converter.AllowGuessRejuvenateHOME;
-        EntityConverter.VirtualConsoleSourceGen1    = Converter.VirtualConsoleSourceGen1;
-        EntityConverter.VirtualConsoleSourceGen2    = Converter.VirtualConsoleSourceGen2;
+        EntityConverter.Bank.FallbackSourceGen1     = Converter.VirtualConsoleSourceGen1;
+        EntityConverter.Bank.FallbackSourceGen2     = Converter.VirtualConsoleSourceGen2;
+        EntityConverter.Bank.Trainers.Clear();
+        EntityConverter.Bank.Trainers.AddRange(Converter.BankTrainers);
         EntityConverter.RetainMetDateTransfer45     = Converter.RetainMetDateTransfer45;
         EntityConverter.IsPreferredTransferVirtualHOME = Converter.IsPreferredTransferVirtualHOME;
     }
