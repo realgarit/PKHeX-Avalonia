@@ -250,10 +250,10 @@
   },
   {
     "type": "file",
-    "url": "https://api.nuget.org/v3-flatcontainer/qrcoder/1.8.1/qrcoder.1.8.1.nupkg",
-    "sha512": "dcc83e692a0234acfbc37390e8ac6988dc44bba020384e65aac39134dbbade179175abbdc0cdf82140a6b6f90a0c2082da8adac7194e553297fc7b17600c4753",
+    "url": "https://api.nuget.org/v3-flatcontainer/qrcoder/1.9.0/qrcoder.1.9.0.nupkg",
+    "sha512": "2a5a484bcfaede73ce46e5e9a895702b9e5df924a9401dece59bf1c252538b54162002ea90f8950ae73255cfb09d9c9530fdb0db9633f4170ffd44f29a30aa29",
     "dest": "nuget-sources",
-    "dest-filename": "qrcoder.1.8.1.nupkg"
+    "dest-filename": "qrcoder.1.9.0.nupkg"
   },
   {
     "type": "file",
