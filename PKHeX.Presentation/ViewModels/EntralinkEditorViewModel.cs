@@ -312,8 +312,7 @@ public partial class EntralinkEditorViewModel : ViewModelBase, ICloseableDialog
             LocalizedStrings.Instance["Common_Cancel"]);
         if (!confirmed) return;
 
-        var source = (_sav is SAV5BW ? Encounters5BW.DreamWorld_BW : Encounters5B2W2.DreamWorld_B2W2)
-            .Concat(Encounters5DR.DreamWorld_Common).ToArray();
+        var source = Encounters5Dream.GetAll(_sav is SAV5BW).ToArray();
         if (source.Length == 0) return;
 
         _beforeRandomize = _forest.Data.ToArray();
