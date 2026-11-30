@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using static PKHeX.Core.EntityConverterResult;
-using static PKHeX.Core.GameVersion;
 
 namespace PKHeX.Core;
 
@@ -34,22 +33,9 @@ public static class EntityConverter
     public static IHomeStorage HOME { get; set; } = new HomeStorageFacade();
 
     /// <summary>
-    /// Default source game for trading from PK2 to PK7.
+    /// Responsible for converting a <see cref="PKM"/> to <see cref="PK7"/> via Bank's Transporter.
     /// </summary>
-    public static GameVersion VirtualConsoleSourceGen1
-    {
-        get;
-        set => field = (value is RD or BU or GN or YW) ? value : RD;
-    } = RD;
-
-    /// <summary>
-    /// Default source game for trading from PK2 to PK7.
-    /// </summary>
-    public static GameVersion VirtualConsoleSourceGen2
-    {
-        get;
-        set => field = (value is GD or SI or C) ? value : SI;
-    } = SI;
+    public static IBankStorage Bank { get; set; } = new BankStorageFacade();
 
     /// <summary>
     /// Retain the Met Date when transferring from Gen4 to Gen5.
@@ -210,19 +196,29 @@ public static class EntityConverter
 
     private static PKM? GetFinalResult(PKM pk, Type destType, ref EntityConverterResult result)
     {
-        // Every format can eventually feed into HOME. Don't bother checking current type.
-        var type = PKH.GetType(destType);
-        if (type is not HomeGameDataFormat.None)
+        // If we reach here, we need to convert via HOME.
+        // Must be reachable from HOME convert.
+        var dest = PKH.GetType(destType);
+        if (dest == HomeGameDataFormat.None)
         {
-            var pkh = HOME.GetEntity(pk);
-            var converted = pkh.ConvertToPKM(type);
-            if (converted is null)
-                result = IncompatibleSpecies;
-            return converted;
+            result = NoTransferRoute;
+            return null;
         }
 
-        result = NoTransferRoute;
-        return null;
+        // Check if the current format can actually enter HOME.
+        var srcType = pk.GetType();
+        var src = PKH.GetTypeFirstEntry(srcType);
+        if (src == HomeGameDataFormat.None)
+        {
+            result = NoTransferRoute;
+            return null;
+        }
+
+        var pkh = HOME.GetEntity(pk);
+        var converted = pkh.ConvertToPKM(dest);
+        if (converted is null)
+            result = IncompatibleSpecies;
+        return converted;
     }
 
     /// <summary>

@@ -214,6 +214,7 @@ public sealed class DetachedWorkspaceTests
         var closeCountBeforeSwitch = app.Windows.CloseAllToolsCount;
         var secondSave = new SAV6XY();
         secondSave.SetBoxSlotAtIndex(new PK6 { Species = 25 }, 0, 0);
+        secondSave.State.Edited = false; // Core marks slot writes as edits; this save stands for a freshly loaded file
         app.LoadSaveInstance(secondSave);
 
         Assert.Equal(closeCountBeforeSwitch + 1, app.Windows.CloseAllToolsCount);
