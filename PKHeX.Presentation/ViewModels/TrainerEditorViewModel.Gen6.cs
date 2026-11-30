@@ -120,19 +120,13 @@ public partial class TrainerEditorViewModel
 /// </summary>
 public partial class MaisonStyleRowViewModel : ViewModelBase
 {
-    private readonly ushort _loadedNormalCurrent, _loadedNormalBest, _loadedSuperCurrent, _loadedSuperBest;
-
     public MaisonStyleRowViewModel(BattleStyle6 style, MaisonBlock maison)
     {
         Style = style;
-        _loadedNormalCurrent = maison.GetMaisonStat(style, streak: false, super: false);
-        _loadedNormalBest = maison.GetMaisonStat(style, streak: true, super: false);
-        _loadedSuperCurrent = maison.GetMaisonStat(style, streak: false, super: true);
-        _loadedSuperBest = maison.GetMaisonStat(style, streak: true, super: true);
-        NormalCurrent = _loadedNormalCurrent;
-        NormalBest = _loadedNormalBest;
-        SuperCurrent = _loadedSuperCurrent;
-        SuperBest = _loadedSuperBest;
+        NormalCurrent = maison.GetMaisonStat(style, streak: false, super: false);
+        NormalBest = maison.GetMaisonStat(style, streak: true, super: false);
+        SuperCurrent = maison.GetMaisonStat(style, streak: false, super: true);
+        SuperBest = maison.GetMaisonStat(style, streak: true, super: true);
     }
 
     public BattleStyle6 Style { get; }
@@ -143,18 +137,22 @@ public partial class MaisonStyleRowViewModel : ViewModelBase
     [ObservableProperty] private int _superCurrent;
     [ObservableProperty] private int _superBest;
 
+    /// <summary>The streaks are stored as 16-bit values; the control spans the whole field so a stored value is never coerced.</summary>
+    public int MaxStreak => ushort.MaxValue;
+
     internal void Save(MaisonBlock maison)
     {
-        Write(maison, streak: false, super: false, NormalCurrent, _loadedNormalCurrent);
-        Write(maison, streak: true, super: false, NormalBest, _loadedNormalBest);
-        Write(maison, streak: false, super: true, SuperCurrent, _loadedSuperCurrent);
-        Write(maison, streak: true, super: true, SuperBest, _loadedSuperBest);
+        Write(maison, streak: false, super: false, NormalCurrent);
+        Write(maison, streak: true, super: false, NormalBest);
+        Write(maison, streak: false, super: true, SuperCurrent);
+        Write(maison, streak: true, super: true, SuperBest);
     }
 
-    private void Write(MaisonBlock maison, bool streak, bool super, int value, ushort loaded)
+    /// <summary>Compares against the live stored value, so an edit that is applied and then reverted is written back.</summary>
+    private void Write(MaisonBlock maison, bool streak, bool super, int value)
     {
-        var clamped = (ushort)Math.Clamp(value, 0, ushort.MaxValue);
-        if (clamped != loaded)
+        var clamped = (ushort)Math.Clamp(value, 0, MaxStreak);
+        if (clamped != maison.GetMaisonStat(Style, streak, super))
             maison.SetMaisonStat(Style, streak, super, clamped);
     }
 }

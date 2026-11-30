@@ -313,13 +313,13 @@
                                 <DataTemplate DataType="vm:MaisonStyleRowViewModel">
                                     <Grid ColumnDefinitions="90,8,*,8,*,8,*,8,*" Margin="0,2">
                                         <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                        <NumericUpDown Grid.Column="2" Value="{Binding NormalCurrent}" Minimum="0" Maximum="9999" FormatString="0" ShowButtonSpinner="False"
+                                        <NumericUpDown Grid.Column="2" Value="{Binding NormalCurrent}" Minimum="0" Maximum="{Binding MaxStreak}" FormatString="0" ShowButtonSpinner="False"
                                                        AutomationProperties.Name="{loc:Loc TrainerEditor_MaisonNormalCurrent}" />
-                                        <NumericUpDown Grid.Column="4" Value="{Binding NormalBest}" Minimum="0" Maximum="9999" FormatString="0" ShowButtonSpinner="False"
+                                        <NumericUpDown Grid.Column="4" Value="{Binding NormalBest}" Minimum="0" Maximum="{Binding MaxStreak}" FormatString="0" ShowButtonSpinner="False"
                                                        AutomationProperties.Name="{loc:Loc TrainerEditor_MaisonNormalBest}" />
-                                        <NumericUpDown Grid.Column="6" Value="{Binding SuperCurrent}" Minimum="0" Maximum="9999" FormatString="0" ShowButtonSpinner="False"
+                                        <NumericUpDown Grid.Column="6" Value="{Binding SuperCurrent}" Minimum="0" Maximum="{Binding MaxStreak}" FormatString="0" ShowButtonSpinner="False"
                                                        AutomationProperties.Name="{loc:Loc TrainerEditor_MaisonSuperCurrent}" />
-                                        <NumericUpDown Grid.Column="8" Value="{Binding SuperBest}" Minimum="0" Maximum="9999" FormatString="0" ShowButtonSpinner="False"
+                                        <NumericUpDown Grid.Column="8" Value="{Binding SuperBest}" Minimum="0" Maximum="{Binding MaxStreak}" FormatString="0" ShowButtonSpinner="False"
                                                        AutomationProperties.Name="{loc:Loc TrainerEditor_MaisonSuperBest}" />
                                     </Grid>
                                 </DataTemplate>

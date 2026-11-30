@@ -74,4 +74,63 @@ public class Gen6TrainerExtrasTests
         Assert.False(vm.IsGameSyncIdValid);
         Assert.False(vm.SaveCommand.CanExecute(null));
     }
+
+    [Fact]
+    public void MaisonStreak_EditApplyRevertApply_WritesTheRevert()
+    {
+        var sav = new SAV6XY();
+        sav.Maison.SetMaisonStat(BattleStyle6.Double, streak: true, super: false, 12);
+        using var vm = new TrainerEditorViewModel(sav);
+        var row = vm.MaisonRows.Single(r => r.Style == BattleStyle6.Double);
+
+        row.NormalBest = 40;
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(40, sav.Maison.GetMaisonStat(BattleStyle6.Double, streak: true, super: false));
+
+        // Edit whichever row is current, in case Apply rebuilt the rows.
+        row = vm.MaisonRows.Single(r => r.Style == BattleStyle6.Double);
+        row.NormalBest = 12;
+        vm.SaveCommand.Execute(null);
+        Assert.Equal(12, sav.Maison.GetMaisonStat(BattleStyle6.Double, streak: true, super: false));
+    }
+
+    [Fact]
+    public void MaisonStreak_AboveTheInGameMaximum_IsShownAndPreserved()
+    {
+        var sav = new SAV6AO();
+        sav.Maison.SetMaisonStat(BattleStyle6.Rotation, streak: false, super: true, 60000);
+        var before = sav.Data.ToArray();
+        using var vm = new TrainerEditorViewModel(sav);
+        var row = vm.MaisonRows.Single(r => r.Style == BattleStyle6.Rotation);
+
+        Assert.Equal(60000, row.SuperCurrent);
+        Assert.Equal(ushort.MaxValue, row.MaxStreak);
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(60000, sav.Maison.GetMaisonStat(BattleStyle6.Rotation, streak: false, super: true));
+        Assert.Equal(before, sav.Data.ToArray());
+    }
+
+    [Fact]
+    public void Apply_WithoutEdits_LeavesXYDataByteIdentical()
+        => AssertNoOpApplyIsByteIdentical(new SAV6XY());
+
+    [Fact]
+    public void Apply_WithoutEdits_LeavesORASDataByteIdentical()
+        => AssertNoOpApplyIsByteIdentical(new SAV6AO());
+
+    private static void AssertNoOpApplyIsByteIdentical(SAV6 sav)
+    {
+        sav.Status.Saying1 = "Hello";
+        sav.Status.GameSyncID = "0123456789ABCDEF";
+        sav.Status.IsMegaEvolutionUnlocked = true;
+        ((ISaveBlock6Main)sav).Maison.SetMaisonStat(BattleStyle6.Single, streak: true, super: true, 321);
+        var before = sav.Data.ToArray();
+
+        using var vm = new TrainerEditorViewModel(sav);
+        Assert.True(vm.SaveCommand.CanExecute(null));
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(before, sav.Data.ToArray());
+    }
 }
