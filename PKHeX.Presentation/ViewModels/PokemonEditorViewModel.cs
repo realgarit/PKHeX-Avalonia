@@ -23,7 +23,7 @@ public partial class PokemonEditorViewModel : ViewModelBase
 
     // Data sources (mostly filtered by SaveFile context)
     [ObservableProperty] private IReadOnlyList<ComboItem> _speciesList;
-    [ObservableProperty] private IReadOnlyList<ComboItem> _moveList;
+    [ObservableProperty] private IReadOnlyList<ComboItem> _moveList = [];
     [ObservableProperty] private IReadOnlyList<ComboItem> _natureList;
     [ObservableProperty] private IReadOnlyList<ComboItem> _ballList;
     [ObservableProperty] private IReadOnlyList<ComboItem> _itemList;
@@ -249,7 +249,7 @@ public partial class PokemonEditorViewModel : ViewModelBase
 
         var filtered = GameInfo.FilteredSources;
         SpeciesList = filtered.Species;
-        MoveList = filtered.Moves;
+        SetMoveSource(filtered.Moves);
         NatureList = filtered.Natures;
         BallList = filtered.Balls;
         ItemList = filtered.Items;
@@ -332,7 +332,7 @@ public partial class PokemonEditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(PokemonGenderList));
         var filtered = GameInfo.FilteredSources;
         SpeciesList = filtered.Species;
-        MoveList = filtered.Moves;
+        SetMoveSource(filtered.Moves);
         NatureList = filtered.Natures;
         BallList = filtered.Balls;
         ItemList = filtered.Items;

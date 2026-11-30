@@ -46,9 +46,12 @@ public sealed class PK2 : GBPKML, ICaughtData2
 
     // We (PKHeX) internally manage as single-entry lists in temp buffers.
     public override int WriteDecryptedDataStored(Span<byte> destination) => PokeList2.WrapSingle(this, destination);
+    public override int WriteRawDataStored(Span<byte> destination) => WriteDecryptedDataStored(destination);
     public override void WriteEncryptedDataStored(Span<byte> destination) => WriteDecryptedDataStored(destination);
+    public override void WriteEncryptedDataStoredRaw(Span<byte> destination) => WriteDecryptedDataStored(destination);
     public override void WriteDecryptedDataParty(Span<byte> destination) => WriteDecryptedDataStored(destination);
     public override void WriteEncryptedDataParty(Span<byte> destination) => WriteDecryptedDataStored(destination);
+    public override void WriteEncryptedDataPartyRaw(Span<byte> destination) => WriteDecryptedDataStored(destination);
     public override void WriteDecryptedDataParty(Span<byte> stored, Span<byte> party) => WriteDecryptedDataStored(stored);
     public override void WriteEncryptedDataParty(Span<byte> stored, Span<byte> party) => WriteDecryptedDataStored(stored);
 
@@ -147,10 +150,16 @@ public sealed class PK2 : GBPKML, ICaughtData2
 
     public PK7 ConvertToPK7()
     {
+        var (version, lang) = EntityConverter.Bank.StartTransfer(this);
+        return ConvertToPK7(version, lang);
+    }
+
+    public PK7 ConvertToPK7(GameVersion version, int lang)
+    {
+        if (version.IsGen1())
+            return ConvertToPK1().ConvertToPK7(version, lang);
+
         var rnd = Util.Rand;
-        var lang = TransferLanguage(RecentTrainerCache.Language);
-        if ((lang == 1) != Japanese)
-            lang = Japanese ? 1 : 2;
         var pi = PersonalTable.SM[Species];
         var currentLevel = Experience.GetLevel(EXP, pi.EXPGrowth);
         int ability = TransporterLogic.IsHiddenDisallowedVC2(Species) ? 0 : 2; // Hidden
@@ -165,7 +174,7 @@ public sealed class PK2 : GBPKML, ICaughtData2
             PID = rnd.Rand32(),
             Ball = 4,
             MetDate = EncounterDate.GetDate3DS(),
-            Version = HasOriginalMetLocation ? GameVersion.C : EntityConverter.VirtualConsoleSourceGen2,
+            Version = version,
             Move1 = Move1,
             Move2 = Move2,
             Move3 = Move3,
