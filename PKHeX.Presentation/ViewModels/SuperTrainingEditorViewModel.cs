@@ -32,19 +32,32 @@ public partial class SuperTrainingEditorViewModel : ViewModelBase
     [ObservableProperty]
     private int _tutorialIndex;
 
-    // Loading must not write back: an out-of-range stored tutorial value is shown clamped but kept as-is.
+    // Loading must not write back: an out-of-range stored counter or tutorial value is shown clamped but kept as-is.
     private bool _loading;
+
+    // The editor writes straight to the save, so every real write marks it edited.
+    private void MarkEdited() => _sav.State.Edited = true;
 
     partial void OnCounterChanged(int value)
     {
-        if (!_loading)
-            _block.Counter = (byte)Math.Clamp(value, 0, CounterMaximum);
+        if (_loading)
+            return;
+        var counter = (byte)Math.Clamp(value, 0, CounterMaximum);
+        if (_block.Counter == counter)
+            return;
+        _block.Counter = counter;
+        MarkEdited();
     }
 
     partial void OnTutorialIndexChanged(int value)
     {
-        if (!_loading)
-            _block.TutorialIndex = (uint)Math.Clamp(value, 0, TutorialIndexMaximum);
+        if (_loading)
+            return;
+        var index = (uint)Math.Clamp(value, 0, TutorialIndexMaximum);
+        if (_block.TutorialIndex == index)
+            return;
+        _block.TutorialIndex = index;
+        MarkEdited();
     }
 
     // Distribution regimens (6 event stages, separate from the 48 regular ones)
@@ -55,7 +68,7 @@ public partial class SuperTrainingEditorViewModel : ViewModelBase
         _loading = true;
         try
         {
-            Counter = _block.Counter;
+            Counter = Math.Min(_block.Counter, CounterMaximum);
             TutorialIndex = (int)Math.Min(_block.TutorialIndex, (uint)TutorialIndexMaximum);
         }
         finally
@@ -72,7 +85,7 @@ public partial class SuperTrainingEditorViewModel : ViewModelBase
     {
         Distributions.Clear();
         for (int i = 0; i < SuperTrainDistributionViewModel.Count; i++)
-            Distributions.Add(new SuperTrainDistributionViewModel(i, _block.GetIsDistributionUnlocked(i), _block));
+            Distributions.Add(new SuperTrainDistributionViewModel(i, _block.GetIsDistributionUnlocked(i), _block, MarkEdited));
     }
 
     public bool IsSupported { get; }
@@ -117,7 +130,7 @@ public partial class SuperTrainingEditorViewModel : ViewModelBase
         for (int i = 0; i < 48; i++)
         {
             if (i >= stages.Length) break;
-            Records.Add(new SuperTrainRecordViewModel(i, stages[i], _block));
+            Records.Add(new SuperTrainRecordViewModel(i, stages[i], _block, MarkEdited));
         }
         if (Records.Count > 0)
             SelectedRecord = Records[0];
@@ -129,14 +142,6 @@ public partial class SuperTrainingEditorViewModel : ViewModelBase
         _block.UnlockAllStages(true);
         LoadStages();
         LoadDistributions();
-    }
-
-    /// <summary>Zeroes the whole Super Training block (stages, records, bags, counters), then reloads every tab.</summary>
-    [RelayCommand]
-    private void ClearAllData()
-    {
-        _block.ClearBlock();
-        LoadAll();
     }
 
     [RelayCommand]
@@ -192,12 +197,14 @@ public partial class SuperTrainRecordViewModel : ViewModelBase
 {
     private readonly int _index;
     private readonly SuperTrainBlock _block;
+    private readonly Action? _markEdited;
 
-    public SuperTrainRecordViewModel(int index, string name, SuperTrainBlock block)
+    public SuperTrainRecordViewModel(int index, string name, SuperTrainBlock block, Action? markEdited = null)
     {
         _index = index;
         Name = name;
         _block = block;
+        _markEdited = markEdited;
 
         _time1 = block.GetTime1(index);
         _time2 = block.GetTime2(index);
@@ -242,6 +249,7 @@ public partial class SuperTrainRecordViewModel : ViewModelBase
     private void ClearRecord1()
     {
         _block.ClearRecord1(_index);
+        _markEdited?.Invoke();
         Time1 = 0;
         Species1 = 0;
         Form1 = 0;
@@ -252,6 +260,7 @@ public partial class SuperTrainRecordViewModel : ViewModelBase
     private void ClearRecord2()
     {
         _block.ClearRecord2(_index);
+        _markEdited?.Invoke();
         Time2 = 0;
         Species2 = 0;
         Form2 = 0;
@@ -266,11 +275,13 @@ public partial class SuperTrainDistributionViewModel : ViewModelBase
 
     private readonly int _index;
     private readonly SuperTrainBlock _block;
+    private readonly Action? _markEdited;
 
-    public SuperTrainDistributionViewModel(int index, bool isUnlocked, SuperTrainBlock block)
+    public SuperTrainDistributionViewModel(int index, bool isUnlocked, SuperTrainBlock block, Action? markEdited = null)
     {
         _index = index;
         _block = block;
+        _markEdited = markEdited;
         _isUnlocked = isUnlocked;
     }
 
@@ -279,5 +290,11 @@ public partial class SuperTrainDistributionViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isUnlocked;
 
-    partial void OnIsUnlockedChanged(bool value) => _block.SetIsDistributionUnlocked(_index, value);
+    partial void OnIsUnlockedChanged(bool value)
+    {
+        if (_block.GetIsDistributionUnlocked(_index) == value)
+            return;
+        _block.SetIsDistributionUnlocked(_index, value);
+        _markEdited?.Invoke();
+    }
 }

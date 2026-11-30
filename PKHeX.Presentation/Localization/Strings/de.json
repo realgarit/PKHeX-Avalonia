@@ -2293,8 +2293,6 @@
   "SuperTrainingEditor_General": "Allgemein",
   "SuperTrainingEditor_Counter": "Zähler (0-10):",
   "SuperTrainingEditor_TutorialIndex": "Tutorial-Fortschritt (0-6):",
-  "SuperTrainingEditor_ClearAllData": "Alle Supertraining-Daten löschen",
-  "SuperTrainingEditor_ClearAllDataHint": "Setzt Stufen, Event-Stufen, Rekorde, Sandsäcke und Zähler zurück. Schließe ohne Speichern, um dies rückgängig zu machen.",
   "SuperTrainingEditor_Distributions": "Event-Stufen",
   "SuperTrainingEditor_Distribution": "Event {0}",
   "SuperTrainingEditor_ClearRecord1": "Rekord 1 löschen",

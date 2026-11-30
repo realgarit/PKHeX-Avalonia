@@ -2293,8 +2293,6 @@
   "SuperTrainingEditor_General": "General",
   "SuperTrainingEditor_Counter": "Contador (0-10):",
   "SuperTrainingEditor_TutorialIndex": "Progreso del tutorial (0-6):",
-  "SuperTrainingEditor_ClearAllData": "Borrar todos los datos del Superentrenamiento",
-  "SuperTrainingEditor_ClearAllDataHint": "Restablece niveles, niveles de evento, récords, sacos y contadores. Cierra sin guardar el archivo para deshacerlo.",
   "SuperTrainingEditor_Distributions": "Niveles de evento",
   "SuperTrainingEditor_Distribution": "Evento {0}",
   "SuperTrainingEditor_ClearRecord1": "Borrar récord 1",

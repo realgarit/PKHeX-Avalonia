@@ -12,7 +12,7 @@
             <TabControl>
                 <TabItem Header="{loc:Loc SuperTrainingEditor_General}">
                     <StackPanel Spacing="12" Margin="0,8,0,0">
-                        <Grid ColumnDefinitions="Auto,12,160" RowDefinitions="Auto,8,Auto">
+                        <Grid ColumnDefinitions="Auto,12,160" RowDefinitions="Auto,8,Auto" HorizontalAlignment="Left">
                             <TextBlock Text="{loc:Loc SuperTrainingEditor_Counter}" VerticalAlignment="Center" />
                             <NumericUpDown Grid.Column="2" Value="{Binding Counter}" Minimum="0" Maximum="{Binding CounterMaximum}" FormatString="0"
                                            AutomationProperties.Name="{loc:Loc SuperTrainingEditor_Counter}" />
@@ -20,10 +20,6 @@
                             <NumericUpDown Grid.Row="2" Grid.Column="2" Value="{Binding TutorialIndex}" Minimum="0" Maximum="{Binding TutorialIndexMaximum}" FormatString="0"
                                            AutomationProperties.Name="{loc:Loc SuperTrainingEditor_TutorialIndex}" />
                         </Grid>
-                        <StackPanel Spacing="4">
-                            <Button Content="{loc:Loc SuperTrainingEditor_ClearAllData}" Command="{Binding ClearAllDataCommand}" HorizontalAlignment="Left" />
-                            <TextBlock Text="{loc:Loc SuperTrainingEditor_ClearAllDataHint}" FontSize="11" Opacity="0.7" TextWrapping="Wrap" />
-                        </StackPanel>
                     </StackPanel>
                 </TabItem>
 

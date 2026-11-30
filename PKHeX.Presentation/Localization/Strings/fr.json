@@ -2293,8 +2293,6 @@
   "SuperTrainingEditor_General": "Général",
   "SuperTrainingEditor_Counter": "Compteur (0-10) :",
   "SuperTrainingEditor_TutorialIndex": "Progression du tutoriel (0-6) :",
-  "SuperTrainingEditor_ClearAllData": "Effacer toutes les données du Super Training",
-  "SuperTrainingEditor_ClearAllDataHint": "Réinitialise les niveaux, niveaux de distribution, records, sacs et compteurs. Fermez sans enregistrer le fichier pour annuler.",
   "SuperTrainingEditor_Distributions": "Niveaux de distribution",
   "SuperTrainingEditor_Distribution": "Distribution {0}",
   "SuperTrainingEditor_ClearRecord1": "Effacer le record 1",

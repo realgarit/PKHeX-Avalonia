@@ -2293,8 +2293,6 @@
   "SuperTrainingEditor_General": "一般",
   "SuperTrainingEditor_Counter": "計數器 (0-10):",
   "SuperTrainingEditor_TutorialIndex": "教學進度 (0-6):",
-  "SuperTrainingEditor_ClearAllData": "清除所有超級特訓資料",
-  "SuperTrainingEditor_ClearAllDataHint": "重設關卡、配信關卡、記錄、沙袋與計數器。如需復原,請不儲存檔案直接關閉。",
   "SuperTrainingEditor_Distributions": "配信關卡",
   "SuperTrainingEditor_Distribution": "配信 {0}",
   "SuperTrainingEditor_ClearRecord1": "清除記錄 1",

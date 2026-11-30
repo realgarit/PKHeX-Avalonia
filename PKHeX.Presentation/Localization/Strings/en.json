@@ -2293,8 +2293,6 @@
   "SuperTrainingEditor_General": "General",
   "SuperTrainingEditor_Counter": "Counter (0-10):",
   "SuperTrainingEditor_TutorialIndex": "Tutorial progress (0-6):",
-  "SuperTrainingEditor_ClearAllData": "Clear All Super Training Data",
-  "SuperTrainingEditor_ClearAllDataHint": "Resets stages, distribution stages, records, bags and counters. Close without saving the file to undo.",
   "SuperTrainingEditor_Distributions": "Distribution stages",
   "SuperTrainingEditor_Distribution": "Distribution {0}",
   "SuperTrainingEditor_ClearRecord1": "Clear Record 1",

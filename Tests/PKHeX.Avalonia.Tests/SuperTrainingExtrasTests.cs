@@ -5,7 +5,7 @@ namespace PKHeX.Avalonia.Tests;
 
 /// <summary>
 /// Super Training fields beyond bags, regular stages and record times: distribution stages, the
-/// counter, the tutorial tracker, clearing one record, and clearing the whole block.
+/// counter, the tutorial tracker, and clearing one record.
 /// </summary>
 public class SuperTrainingExtrasTests
 {
@@ -63,18 +63,68 @@ public class SuperTrainingExtrasTests
     }
 
     [Fact]
-    public void ClearAllData_ResetsBlockAndReloadsViews()
+    public void Open_PreservesOutOfRangeCounterAndTutorialIndex()
     {
         var sav = new SAV6XY();
-        sav.SuperTrain.UnlockAllStages(true);
-        sav.SuperTrain.SetBag(0, 3);
+        // The Core Counter setter clamps to 10, so the out-of-range byte is planted directly.
+        sav.SuperTrain.Data[7] = 200;
+        sav.SuperTrain.TutorialIndex = 99;
+        var before = sav.Data.ToArray();
+        var edited = sav.State.Edited;
+
         var vm = new SuperTrainingEditorViewModel(sav);
 
-        vm.ClearAllDataCommand.Execute(null);
+        // Shown clamped, so the bound controls have nothing to coerce and write back.
+        Assert.Equal(vm.CounterMaximum, vm.Counter);
+        Assert.Equal(vm.TutorialIndexMaximum, vm.TutorialIndex);
+        Assert.Equal(200, sav.SuperTrain.Data[7]);
+        Assert.Equal(99u, sav.SuperTrain.TutorialIndex);
+        Assert.Equal(before, sav.Data.ToArray());
+        Assert.Equal(edited, sav.State.Edited);
+    }
 
-        Assert.False(sav.SuperTrain.GetIsRegimenUnlocked(0));
-        Assert.All(vm.Stages, s => Assert.False(s.IsUnlocked));
-        Assert.All(vm.Distributions, d => Assert.False(d.IsUnlocked));
-        Assert.Equal(0, vm.Bags[0].BagId);
+    [Fact]
+    public void Counter_SetToTheStoredValue_DoesNotWriteOrMarkEdited()
+    {
+        var sav = new SAV6XY();
+        var vm = new SuperTrainingEditorViewModel(sav);
+
+        vm.Counter = 7;
+        sav.SuperTrain.Counter = 4;
+        sav.State.Edited = false;
+        vm.Counter = 4;
+
+        Assert.Equal(4, sav.SuperTrain.Counter);
+        Assert.False(sav.State.Edited);
+    }
+
+    [Fact]
+    public void NewControls_MarkTheSaveEditedOnlyWhenTheyWrite()
+    {
+        static SAV6XY Fresh()
+        {
+            var sav = new SAV6XY();
+            sav.State.Edited = false;
+            return sav;
+        }
+
+        var sav = Fresh();
+        var vm = new SuperTrainingEditorViewModel(sav);
+        Assert.False(sav.State.Edited);
+
+        vm.Counter = 3;
+        Assert.True(sav.State.Edited);
+
+        sav = Fresh();
+        new SuperTrainingEditorViewModel(sav).TutorialIndex = 2;
+        Assert.True(sav.State.Edited);
+
+        sav = Fresh();
+        new SuperTrainingEditorViewModel(sav).Distributions[1].IsUnlocked = true;
+        Assert.True(sav.State.Edited);
+
+        sav = Fresh();
+        new SuperTrainingEditorViewModel(sav).Records[0].ClearRecord2Command.Execute(null);
+        Assert.True(sav.State.Edited);
     }
 }
