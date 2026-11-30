@@ -22,7 +22,7 @@ public partial class EntralinkEditorViewModel : ViewModelBase, ICloseableDialog
     private readonly ISpriteRenderer? _spriteRenderer;
     private readonly IDialogService? _dialogService;
     private readonly Random _random;
-    private byte[]? _beforeRandomize;
+    private byte[]? _beforeBulkForestEdit;
 
     public Action? CloseRequested { get; set; }
 
@@ -98,6 +98,13 @@ public partial class EntralinkEditorViewModel : ViewModelBase, ICloseableDialog
     partial void OnPassPower3Changed(int value)
     {
         if (_b2w2 != null) ((Entralink5B2W2)_entralink).PassPower3 = (byte)value;
+    }
+
+    // Entralink missions completed (Black/White only; B2W2 has Pass Powers and the Funfest block instead)
+    [ObservableProperty] private int _missionsComplete;
+    partial void OnMissionsCompleteChanged(int value)
+    {
+        if (_entralink is Entralink5BW bw) bw.MissionsComplete = (byte)Math.Clamp(value, 0, byte.MaxValue);
     }
 
     // Festa Missions (B2W2)
@@ -184,6 +191,8 @@ public partial class EntralinkEditorViewModel : ViewModelBase, ICloseableDialog
     {
         WhiteLevel = _entralink.WhiteForestLevel;
         BlackLevel = _entralink.BlackCityLevel;
+        if (_entralink is Entralink5BW bw)
+            MissionsComplete = bw.MissionsComplete;
 
         if (_b2w2 != null)
         {
@@ -299,7 +308,29 @@ public partial class EntralinkEditorViewModel : ViewModelBase, ICloseableDialog
     }
 
     private bool CanRandomizeForest => _dialogService is not null;
-    private bool CanUndoRandomizeForest => _beforeRandomize is not null;
+    private bool CanUndoRandomizeForest => _beforeBulkForestEdit is not null;
+
+    /// <summary>
+    /// Empties every Entrée Forest slot after confirmation. Like every edit here it lands on the
+    /// staged clone, so Cancel discards it, and Undo restores the forest as it was before this
+    /// (the most recent) bulk action.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanRandomizeForest))]
+    private async Task DeleteAllSlotsAsync()
+    {
+        if (_dialogService is null) return;
+        var confirmed = await _dialogService.ShowConfirmationAsync(
+            LocalizedStrings.Instance["EntralinkEditor_DeleteAllTitle"],
+            LocalizedStrings.Instance["EntralinkEditor_DeleteAllConfirm"],
+            LocalizedStrings.Instance["Common_OK"],
+            LocalizedStrings.Instance["Common_Cancel"]);
+        if (!confirmed) return;
+
+        _beforeBulkForestEdit = _forest.Data.ToArray();
+        _forest.DeleteAll();
+        LoadForest();
+        UndoRandomizeForestCommand.NotifyCanExecuteChanged();
+    }
 
     [RelayCommand(CanExecute = nameof(CanRandomizeForest))]
     private async Task RandomizeForestAsync()
@@ -315,7 +346,7 @@ public partial class EntralinkEditorViewModel : ViewModelBase, ICloseableDialog
         var source = Encounters5Dream.GetAll(_sav is SAV5BW).ToArray();
         if (source.Length == 0) return;
 
-        _beforeRandomize = _forest.Data.ToArray();
+        _beforeBulkForestEdit = _forest.Data.ToArray();
         var remaining = source.ToList();
         foreach (var slot in _forest.Slots)
         {
@@ -343,9 +374,9 @@ public partial class EntralinkEditorViewModel : ViewModelBase, ICloseableDialog
     [RelayCommand(CanExecute = nameof(CanUndoRandomizeForest))]
     private void UndoRandomizeForest()
     {
-        if (_beforeRandomize is null) return;
-        _beforeRandomize.CopyTo(_forest.Data);
-        _beforeRandomize = null;
+        if (_beforeBulkForestEdit is null) return;
+        _beforeBulkForestEdit.CopyTo(_forest.Data);
+        _beforeBulkForestEdit = null;
         UnlockedAreas = _forest.Unlock38Areas;
         Unlock9thArea = _forest.Unlock9thArea;
         LoadForest();
