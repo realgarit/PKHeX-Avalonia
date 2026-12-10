@@ -304,6 +304,10 @@ fi
 # Releases run on a schedule (one per round), so a run can find only changes
 # that never reach a built artifact. These are the paths the old push trigger
 # ignored; a run whose every unreleased file matches them ships nothing.
+# Since 2026-12-10 (owner: only a change to the app ships a release) every
+# workflow file and the check scripts are on the list too. The scripts that
+# shape a package (prepare-appdir.sh, prepare-flatpak.py,
+# update-flatpak-nuget.py, publish-flathub.py) still count as releasable.
 RELEASABLE_CHANGES=true
 if [[ -n "$CURRENT_TAG" ]] && git rev-parse -q --verify "refs/tags/${CURRENT_TAG}" >/dev/null 2>&1; then
   RELEASABLE_CHANGES=false
@@ -311,8 +315,10 @@ if [[ -n "$CURRENT_TAG" ]] && git rev-parse -q --verify "refs/tags/${CURRENT_TAG
     [[ -z "$changed" ]] && continue
     case "$changed" in
       *.md|docs/*|.claude/*|.codex/*|.agents/*|.github/ISSUE_TEMPLATE/*|.github/upstream-sync/*|      .gitattributes|.gitignore|.editorconfig|LICENSE|\
-      .github/scripts/announce-release.py|.github/workflows/discord-announce.yml|\
-      .github/workflows/pr-title.yml|.github/workflows/check-upstream-sync.yml) ;;
+      .github/workflows/*|.github/dependabot.yml|\
+      .github/scripts/announce-release.py|.github/scripts/is-documentation-only.sh|\
+      .github/scripts/report-test-durations.py|.github/scripts/resolve-release-version.sh|\
+      .github/scripts/test-linux-installer.py|.github/scripts/smoke-flatpak.sh) ;;
       *) RELEASABLE_CHANGES=true; break ;;
     esac
   done < <(git diff --name-only --no-renames "${CURRENT_TAG}" "${HEAD_SHA}" 2>/dev/null || true)
