@@ -282,22 +282,7 @@ public class SaveLoadAuditTests(ITestOutputHelper output)
     }
 
     // -----------------------------------------------------------------------
-    // 14. BoxListEditorViewModel — multi-box list view
-    // -----------------------------------------------------------------------
-    [Theory, MemberData(nameof(Versions))]
-    public void ViewModel_BoxListEditor_DoesNotThrow(SaveFile sav, string label)
-    {
-        output.WriteLine(label);
-        var ex = Record.Exception(() =>
-        {
-            var vm = new BoxListEditorViewModel(sav);
-            Assert.Equal(sav.BoxCount, vm.BoxCount);
-        });
-        Assert.Null(ex);
-    }
-
-    // -----------------------------------------------------------------------
-    // 15. BoxLayoutEditorViewModel — box names and wallpapers
+    // 14. BoxLayoutEditorViewModel — box names and wallpapers
     //     Gen8+/Gen9+ blank saves throw ArgumentOutOfRangeException when
     //     SCBlock.GetValue() is called on uninitialized None-type blocks.
     //     Known limitation identical to TrainerEditorViewModel behavior.
@@ -316,37 +301,6 @@ public class SaveLoadAuditTests(ITestOutputHelper output)
             output.WriteLine($"  Known SCBlock limitation for {label}");
             return;
         }
-        Assert.Null(ex);
-    }
-
-    // -----------------------------------------------------------------------
-    // 16. BoxExporterViewModel — export boxes to files
-    // -----------------------------------------------------------------------
-    [Theory, MemberData(nameof(Versions))]
-    public void ViewModel_BoxExporter_DoesNotThrow(SaveFile sav, string label)
-    {
-        output.WriteLine(label);
-        var dialogMock = new Moq.Mock<IDialogService>();
-        var ex = Record.Exception(() =>
-        {
-            var vm = new BoxExporterViewModel(sav, dialogMock.Object);
-            output.WriteLine($"  BoxExporter constructed, sav={sav.GetType().Name}");
-        });
-        Assert.Null(ex);
-    }
-
-    // -----------------------------------------------------------------------
-    // 17. ReportViewModel — generates a statistics report from a save
-    // -----------------------------------------------------------------------
-    [Theory, MemberData(nameof(Versions))]
-    public void ViewModel_ReportViewModel_DoesNotThrow(SaveFile sav, string label)
-    {
-        output.WriteLine(label);
-        var ex = Record.Exception(() =>
-        {
-            var vm = new ReportViewModel(sav);
-            output.WriteLine($"  Items={vm.Items.Count}");
-        });
         Assert.Null(ex);
     }
 }

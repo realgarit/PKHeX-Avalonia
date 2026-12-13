@@ -191,18 +191,6 @@ public class RealSaveIntegrationTests(ITestOutputHelper output)
     }
 
     [Theory, MemberData(nameof(AllSaves))]
-    public void VM_BoxListEditor_Constructs(SaveFile sav, string label)
-    {
-        output.WriteLine(label);
-        var ex = Record.Exception(() =>
-        {
-            var vm = new BoxListEditorViewModel(sav);
-            Assert.Equal(sav.BoxCount, vm.BoxCount);
-        });
-        Assert.Null(ex);
-    }
-
-    [Theory, MemberData(nameof(AllSaves))]
     public void VM_BoxLayoutEditor_Constructs(SaveFile sav, string label)
     {
         output.WriteLine(label);
@@ -216,30 +204,6 @@ public class RealSaveIntegrationTests(ITestOutputHelper output)
             output.WriteLine($"  Known SCBlock limitation for {label}");
             return;
         }
-        Assert.Null(ex);
-    }
-
-    [Theory, MemberData(nameof(AllSaves))]
-    public void VM_Report_Constructs(SaveFile sav, string label)
-    {
-        output.WriteLine(label);
-        var ex = Record.Exception(() =>
-        {
-            var vm = new ReportViewModel(sav);
-            output.WriteLine($"  Items={vm.Items.Count}");
-        });
-        Assert.Null(ex);
-    }
-
-    [Theory, MemberData(nameof(AllSaves))]
-    public void VM_BoxExporter_Constructs(SaveFile sav, string label)
-    {
-        output.WriteLine(label);
-        var dialogMock = new Mock<IDialogService>();
-        var ex = Record.Exception(() =>
-        {
-            var vm = new BoxExporterViewModel(sav, dialogMock.Object);
-        });
         Assert.Null(ex);
     }
 

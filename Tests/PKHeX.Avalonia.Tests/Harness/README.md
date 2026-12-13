@@ -135,8 +135,8 @@ real click handler and the whole app-level pipeline behind it.
 `HeadlessAppFixture.CaptureFrame(pngPath)` calls `TopLevel.GetLastRenderedFrame()`. Under the default
 headless drawing mode (`UseHeadlessDrawing = true`, set in `TestAppBuilder`) the compositor produces
 **no real pixels**, so the frame is blank/geometry-only and `CaptureFrame` may return `null`.
-`HeadlessGiftRecordTests.CaptureSvGiftRecords_WhenEnabled_WritesPng` provides the reproducible
-Scarlet/Violet Gifts-tab frame used by the main README.
+See [docs/screenshots/README.md](../../../docs/screenshots/README.md) for the current
+README and Flathub screenshot capture tests.
 
 Avalonia is a per-process singleton and drawing mode is fixed at app-build time. Setting
 `PKHEX_HEADLESS_CAPTURE=1` before the test process starts makes `TestAppBuilder` select Skia, Inter,

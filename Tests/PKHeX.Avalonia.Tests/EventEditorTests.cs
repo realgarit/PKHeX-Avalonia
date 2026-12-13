@@ -4,8 +4,8 @@ using PKHeX.Core;
 namespace PKHeX.Avalonia.Tests;
 
 /// <summary>
-/// Behavioral tests for EventFlagsEditorViewModel and EventWorkEditorViewModel.
-/// Event flags exist in most main-series saves (Gen3+); event work is Gen7b-specific.
+/// Behavioral tests for EventFlagsEditorViewModel.
+/// Event flags exist in most main-series saves (Gen3+).
 /// </summary>
 public class EventEditorTests(ITestOutputHelper output)
 {
@@ -171,66 +171,5 @@ public class EventEditorTests(ITestOutputHelper output)
         if (vm.Flags.Count > 255)
             Assert.Equal("0x00FF", vm.Flags[255].HexIndex);
         output.WriteLine("HexIndex formatting correct ✓");
-    }
-
-    // -----------------------------------------------------------------------
-    // EventWorkEditorViewModel (Gen7b only)
-    // -----------------------------------------------------------------------
-
-    [Fact]
-    public void EventWork_Gen7b_IsSupported_True()
-    {
-        var sav = BlankSaveFile.Get(GameVersion.GP);
-        var vm = new EventWorkEditorViewModel(sav);
-
-        Assert.True(vm.IsSupported);
-        Assert.True(vm.WorkCount > 0);
-        Assert.True(vm.FlagCount > 0);
-        output.WriteLine($"Gen7b: IsSupported=true, WorkCount={vm.WorkCount}, FlagCount={vm.FlagCount} ✓");
-    }
-
-    [Theory]
-    [InlineData(GameVersion.X,  "Gen6-X")]
-    [InlineData(GameVersion.SN, "Gen7-Sun")]
-    [InlineData(GameVersion.SL, "Gen9-Scarlet")]
-    public void EventWork_NonGen7b_IsSupported_False(GameVersion version, string label)
-    {
-        var sav = BlankSaveFile.Get(version);
-        var vm = new EventWorkEditorViewModel(sav);
-
-        Assert.False(vm.IsSupported, $"{label}: expected IsSupported=false");
-        output.WriteLine($"{label}: EventWork IsSupported=false ✓");
-    }
-
-    [Fact]
-    public void EventWork_Gen7b_SelectWork_ReadsValue()
-    {
-        var sav = BlankSaveFile.Get(GameVersion.GP);
-        var vm = new EventWorkEditorViewModel(sav);
-
-        Assert.True(vm.IsSupported && vm.WorkCount > 0);
-
-        vm.SelectedWorkIndex = 0;
-        // Should not throw and should provide a value
-        _ = vm.SelectedWorkValue;
-        output.WriteLine($"Gen7b: SelectedWork[0]={vm.SelectedWorkValue} ✓");
-    }
-
-    [Fact]
-    public void EventWork_Gen7b_ApplyWork_WritesValue()
-    {
-        var sav = BlankSaveFile.Get(GameVersion.GP);
-        var vm = new EventWorkEditorViewModel(sav);
-
-        Assert.True(vm.IsSupported && vm.WorkCount > 0);
-
-        vm.SelectedWorkIndex = 0;
-        vm.SelectedWorkValue = 42;
-        vm.ApplyWorkCommand.Execute(null);
-
-        // Read back
-        vm.SelectedWorkIndex = 0;
-        Assert.Equal(42, vm.SelectedWorkValue);
-        output.WriteLine("Gen7b: ApplyWork[0]=42 written and read back ✓");
     }
 }

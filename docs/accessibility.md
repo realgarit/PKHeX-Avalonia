@@ -2,24 +2,36 @@
 
 PKHeX-Avalonia aims to be usable entirely with the keyboard and to expose a
 meaningful structure to screen readers (VoiceOver on macOS, NVDA/Narrator on
-Windows). This document covers keyboard shortcuts and what to expect from a
-screen reader.
+Windows, Orca/AT-SPI on Linux X11). This document covers default keyboard
+shortcuts, navigation, and screen-reader behavior.
 
 ## Global shortcuts (main window)
 
+Shortcuts below use `Primary` (`Ctrl` on Windows/Linux, `Cmd` on macOS) and can
+be customized in **Help → Keyboard Shortcuts…** or **Settings → Keyboard
+Shortcuts**.
+
 | Shortcut | Action |
 |---|---|
-| `Ctrl+O` | Open a save file |
-| `Ctrl+S` | Save |
-| `Ctrl+Shift+S` | Save As... |
-| `Ctrl+Z` / `Ctrl+Y` | Undo / Redo |
+| `Primary+O` | Open a save file |
+| `Primary+S` | Save |
+| `Primary+Shift+S` | Save As… |
+| `Primary+Z` | Undo |
+| `Ctrl+Y` / `Cmd+Shift+Z` | Redo |
+| `Primary+K` | Open the searchable tool launcher |
+| `Primary+1` / `Primary+2` / `Primary+3` | Switch to Pokémon / Save / Search & Reports workspace |
+| `Primary+N` | Encounter Database |
+| `Primary+D` | PKM Database |
+| `Primary+G` | Mystery Gift Database |
+| `Primary+R` | Box Data Report |
+| `Ctrl+M` (Windows/Linux) | Batch Editor |
 | `Alt` | Open the menu bar (standard Avalonia/OS behavior) |
 | `Tab` / `Shift+Tab` | Move focus forward/backward through the window |
 
-The main window's tab order follows its visual layout: menu bar → status bar
-(update notification, if shown) → the persistent Pokémon editor panel (left)
-→ the tabbed save editor (Box/Party/Trainer/Inventory/Events/Gifts/Batch,
-right). `Ctrl+Tab` / `Ctrl+Shift+Tab` cycle through the save editor tabs.
+The main window follows its visual layout: menu bar and top controls →
+workspace navigation strip (`Pokémon`, `Trainer`, `Inventory`, `Save`,
+`Search & Reports`) → persistent Pokémon editor panel (left) → Box/Party or
+save-editor workspace (right) → status bar (and update bar, when shown).
 
 ## Box grid (Box tab)
 
@@ -71,34 +83,25 @@ etc.) follow standard conventions:
 
 - The menu bar, all menu items, and dialog buttons expose their visible
   text as the accessible name automatically.
-- Icon-only buttons (glyphs like ◀ ▶ 🔍 ✕, or sprite/icon-only pickers for
-  species/item/ball selection) have an explicit `AutomationProperties.Name`
-  so they announce something like "Previous Box" or "Species" instead of
-  "button".
-- Focus is always visible: the active control shows a focus ring in every
-  theme (Dark/Light/High Contrast/System — see the theme system introduced
-  in #133).
+- Icon-only buttons use shared vector `PathIcon` glyphs from
+  `PKHeX.Avalonia/Styles/Icons.axaml` (see [icons.md](icons.md)) and carry a
+  localized `AutomationProperties.Name` and tooltip so they announce e.g.
+  "Previous Box" or "Close" instead of "button".
+- Focus is always visible: the active control shows a focus ring in both
+  Dark and Light themes (and in the legacy High Contrast palette).
+- **Linux note:** screen-reader (AT-SPI) support in Avalonia 12 requires the
+  default X11 backend. Enabling **Settings → Linux display → Use native Wayland
+  (experimental)** disables screen-reader support (see
+  [X11 and native Wayland](packaging.md#x11-and-native-wayland)).
 
-## What has and hasn't been verified
+## Verification status
 
-This pass added `AutomationProperties.Name`/`HelpText` across the view
-sweep, keyboard navigation for the box/party grids, and a static guardrail
-test (see `Tests/PKHeX.Avalonia.Tests/AccessibilityAuditTests.cs`) that
-scans every `.axaml` view for icon-only buttons missing an accessible name.
-
-**Not yet done: a live screen-reader smoke test.** VoiceOver (macOS) and
-NVDA/Narrator (Windows) have not been run against the built app as part of
-this change. Before relying on this for real screen-reader users, someone
-should:
-
-1. Launch the published app with VoiceOver (macOS) or NVDA/Narrator
-   (Windows) running.
-2. Open a save file, tab through the main window, and confirm the window
-   structure, menu, and tab labels are announced sensibly.
-3. Navigate into the box grid with the keyboard and confirm slot
-   announcements include species/level/shiny/egg status.
-4. Load a Pokémon and confirm the legality verdict in the Pokémon editor
-   is announced or reachable via the screen reader's cursor.
-5. Open a couple of dialogs (Settings, an editor from the Tools menu) and
-   confirm Esc/Enter and focus-on-open/focus-return-on-close behave as
-   documented above.
+- **Automated guardrails:** [`AccessibilityAuditTests.cs`](../Tests/PKHeX.Avalonia.Tests/AccessibilityAuditTests.cs)
+  scans every `.axaml` view for icon-only interactive controls missing
+  `AutomationProperties.Name`, and keyboard-navigation/shortcut behavior is
+  tested headlessly.
+- **Manual check recommended:** a full live screen-reader pass (VoiceOver on
+  macOS, NVDA/Narrator on Windows, Orca on Linux X11) has not been run
+  against every dialog. Test menu navigation, box-slot announcements, legality
+  readout, and dialog focus return with a screen reader when verifying major
+  UI changes.

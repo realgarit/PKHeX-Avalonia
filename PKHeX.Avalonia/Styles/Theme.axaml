@@ -675,22 +675,6 @@
         <Setter Property="BorderBrush" Value="{DynamicResource CompactFocusBrush}" />
     </Style>
 
-    <Style Selector="TextBlock.slot-number">
-        <Setter Property="FontSize" Value="9" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextMutedBrush}" />
-    </Style>
-
-    <Style Selector="Border.slot-label-surface">
-        <Setter Property="Background" Value="{DynamicResource ThemeBackgroundCardBrush}" />
-        <Setter Property="Opacity" Value="0.9" />
-        <Setter Property="Padding" Value="3,2" />
-    </Style>
-
-    <Style Selector="TextBlock.slot-label">
-        <Setter Property="FontSize" Value="9" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}" />
-    </Style>
-
     <!-- ─────────────────────────────────────────────────────────────────────────
          Accent Button - Primary action button with gradient
          ───────────────────────────────────────────────────────────────────────── -->
@@ -1210,15 +1194,6 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
-    <Style Selector="Border.entity-summary">
-        <Setter Property="Background" Value="{DynamicResource ThemeBackgroundCardBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderMutedBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="6" />
-        <Setter Property="Margin" Value="0,0,0,6" />
-    </Style>
-
     <!-- Main save workspace tabs: compact enough to keep all destinations discoverable, with a
          quiet neutral baseline that is visually distinct from the editor's vertical section spine. -->
     <Style Selector="TabControl.workspace-tabs TabItem.workspace-tab">
@@ -1275,38 +1250,6 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0" />
-    </Style>
-
-    <!-- Entity status actions share one 26px centerline so Legal/Illegal and Shiny never drift
-         relative to the Pokémon title. -->
-    <Style Selector="Button.entity-status-action">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Height" Value="26" />
-        <Setter Property="MinHeight" Value="0" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="Button.entity-status-action:pointerover">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="Transparent" />
-    </Style>
-
-    <Style Selector="Button.entity-shiny-action">
-        <Setter Property="Width" Value="26" />
-    </Style>
-
-    <Style Selector="Border.entity-status-badge">
-        <Setter Property="Height" Value="22" />
-        <Setter Property="MinWidth" Value="48" />
-        <Setter Property="Padding" Value="6,0" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
     </Style>
 
     <!-- ─────────────────────────────────────────────────────────────────────────
@@ -1375,18 +1318,6 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- Legacy condensed style - use .compact instead -->
-    <Style Selector="NumericUpDown.condensed">
-        <Setter Property="ShowButtonSpinner" Value="False" />
-        <Setter Property="Padding" Value="4,2" />
-        <Setter Property="MinHeight" Value="26" />
-        <Setter Property="Height" Value="26" />
-        <Setter Property="MinWidth" Value="50" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-    </Style>
-
     <!-- ═══════════════════════════════════════════════════════════════════════════
          COMPONENT STANDARDS - DataGrid
          Standardized DataGrid appearance for list/table views.
@@ -1437,25 +1368,6 @@
         <Setter Property="MinHeight" Value="{DynamicResource UiDensityCompactCheckBoxHeight}" />
     </Style>
 
-    <!-- ═══════════════════════════════════════════════════════════════════════════
-         RIBBON ITEM - Standard ribbon item card for RibbonEditor
-         ═══════════════════════════════════════════════════════════════════════════ -->
-
-    <Style Selector="Border.ribbon-item">
-        <Setter Property="Background" Value="{DynamicResource ThemeBackgroundCardBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderMutedBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="8" />
-        <Setter Property="Width" Value="140" />
-        <Setter Property="Height" Value="100" />
-        <Setter Property="Margin" Value="4" />
-    </Style>
-
-    <Style Selector="Border.ribbon-item:pointerover">
-        <Setter Property="BorderBrush" Value="{DynamicResource CompactAccentTextBrush}" />
-    </Style>
-
     <!-- ─────────────────────────────────────────────────────────────────────────
          TextBox Transitions
          ───────────────────────────────────────────────────────────────────────── -->
@@ -1469,16 +1381,6 @@
 
     <Style Selector="TextBox:focus">
         <Setter Property="BorderBrush" Value="{DynamicResource CompactAccentTextBrush}" />
-    </Style>
-
-    <!-- ─────────────────────────────────────────────────────────────────────────
-         Section Header Label - For labeling sections
-         ───────────────────────────────────────────────────────────────────────── -->
-    <Style Selector="TextBlock.section-header">
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Margin" Value="{DynamicResource UiDensitySectionHeaderMargin}" />
     </Style>
 
     <!-- ─────────────────────────────────────────────────────────────────────────
@@ -1577,61 +1479,6 @@
         <Setter Property="Padding" Value="{DynamicResource UiDensityHeaderPadding}" />
     </Style>
 
-    <Style Selector="Border.brand-mark">
-        <Setter Property="Width" Value="44" />
-        <Setter Property="Height" Value="44" />
-        <Setter Property="Padding" Value="5" />
-        <Setter Property="Background" Value="{DynamicResource ThemeBackgroundElevatedBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CompactAccentTextBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
-    </Style>
-
-    <Style Selector="TextBlock.app-brand-name">
-        <Setter Property="FontSize" Value="15" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="TextBlock.app-brand-subtitle">
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextMutedBrush}" />
-    </Style>
-
-    <Style Selector="Border.save-context">
-        <Setter Property="Background" Value="{DynamicResource ThemeBackgroundCardBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderMutedBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="10,7" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
-    </Style>
-
-    <Style Selector="TextBlock.save-context-name">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="TextBlock.save-context-status">
-        <Setter Property="FontSize" Value="10" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextMutedBrush}" />
-    </Style>
-
-    <Style Selector="Button.header-tool-button">
-        <Setter Property="Background" Value="{DynamicResource ThemeBackgroundCardBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderDefaultBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="12,7" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="Button.header-tool-button:pointerover">
-        <Setter Property="Background" Value="{DynamicResource ThemeBackgroundElevatedBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource CompactAccentTextBrush}" />
-    </Style>
-
     <Style Selector="Button PathIcon">
         <Setter Property="Width" Value="16" />
         <Setter Property="Height" Value="16" />
@@ -1685,13 +1532,6 @@
         <Setter Property="Padding" Value="12" />
     </Style>
 
-    <Style Selector="TextBlock.rail-eyebrow">
-        <Setter Property="FontSize" Value="9" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="LetterSpacing" Value="1.2" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextMutedBrush}" />
-    </Style>
-
     <Style Selector="ToggleButton.workspace-nav-item">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -1737,42 +1577,6 @@
 
     <Style Selector="ToggleButton.workspace-nav-item:focus-visible">
         <Setter Property="BorderBrush" Value="{DynamicResource CompactAccentTextBrush}" />
-    </Style>
-
-    <Style Selector="Border.workspace-nav-icon">
-        <Setter Property="Width" Value="24" />
-        <Setter Property="Height" Value="24" />
-        <Setter Property="CornerRadius" Value="0" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="Border.workspace-nav-icon &gt; PathIcon">
-        <Setter Property="Width" Value="20" />
-        <Setter Property="Height" Value="20" />
-        <Setter Property="Foreground" Value="{DynamicResource CompactIconBrush}" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="ToggleButton.workspace-nav-item:pointerover Border.workspace-nav-icon &gt; PathIcon">
-        <Setter Property="Foreground" Value="{DynamicResource CompactIconBrush}" />
-    </Style>
-
-    <Style Selector="ToggleButton.workspace-nav-item:checked Border.workspace-nav-icon &gt; PathIcon">
-        <Setter Property="Foreground" Value="{DynamicResource CompactIconBrush}" />
-    </Style>
-
-    <Style Selector="TextBlock.workspace-nav-title">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="TextBlock.workspace-nav-description">
-        <Setter Property="FontSize" Value="9" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextMutedBrush}" />
     </Style>
 
     <Style Selector="Border.reports-surface">
@@ -1899,22 +1703,6 @@
         <Setter Property="Margin" Value="0,8,0,0" />
     </Style>
 
-    <Style Selector="StackPanel.party-strip-label">
-        <Setter Property="Width" Value="62" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="StackPanel.party-strip-label TextBlock:first-child">
-        <Setter Property="FontSize" Value="11" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}" />
-    </Style>
-
-    <Style Selector="StackPanel.party-strip-label TextBlock:last-child">
-        <Setter Property="FontSize" Value="8" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextMutedBrush}" />
-    </Style>
-
     <Style Selector="Border.party-strip-slot">
         <Setter Property="Height" Value="54" />
         <Setter Property="Margin" Value="2" />
@@ -1931,12 +1719,6 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="4" />
         <Setter Property="Opacity" Value="0.5" />
-    </Style>
-
-    <Style Selector="TextBlock.party-strip-name">
-        <Setter Property="FontSize" Value="8" />
-        <Setter Property="Foreground" Value="{DynamicResource ThemeTextMutedBrush}" />
-        <Setter Property="Margin" Value="3,0,3,2" />
     </Style>
 
     <Style Selector="Border.launcher-overlay">

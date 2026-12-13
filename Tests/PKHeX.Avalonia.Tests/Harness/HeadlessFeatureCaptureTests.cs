@@ -963,24 +963,6 @@ public sealed class HeadlessFeatureCaptureTests(ITestOutputHelper output)
             return;
 
         CaptureAuxiliaryView(
-            new AccessorEditor { DataContext = new AccessorEditorViewModel(new SAV6XY()) },
-            "accessor-editor.png",
-            900,
-            620,
-            "Accessor editor");
-        CaptureAuxiliaryView(
-            new BoxListEditor { DataContext = new BoxListEditorViewModel(new SAV6XY()) },
-            "box-list-editor.png",
-            720,
-            560,
-            "Box list editor");
-        CaptureAuxiliaryView(
-            new EventWorkEditor { DataContext = new EventWorkEditorViewModel(new SAV7b()) },
-            "event-work-editor.png",
-            820,
-            620,
-            "Event work editor");
-        CaptureAuxiliaryView(
             new Misc8aEditor { DataContext = new Misc8aEditorViewModel(LoadCaptureSave<SAV8LA>("gen8a_legendsarceus.main")) },
             "misc8a-editor.png",
             820,

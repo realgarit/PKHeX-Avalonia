@@ -9,9 +9,7 @@ keyboard/screen-reader behavior see [accessibility.md](accessibility.md); for bu
 Paste a [Pokémon Showdown](https://pokemonshowdown.com/) export-format set and get back a legal,
 ready-to-inject `PKM` — same engine as the original Windows Auto Legality Mod plugin.
 
-- **Open it:** Tools → Showdown → Import Set (`Ctrl+T`) imports a single set into the currently
-  selected slot; Import Team imports a full team across the box. Export Set/Export Box/Export All
-  Boxes (`Ctrl+Shift+T`) go the other direction, dumping the box back out as Showdown text.
+- **Open it:** **Tools → Pokémon** includes **Import Set from Clipboard**, **Import Team from Clipboard**, **Export Set to Clipboard**, **Export Box to Clipboard**, and **Export All Boxes to Clipboard** (or search **Showdown** in the `Ctrl+K` tool launcher; see [accessibility.md](accessibility.md) for customizable shortcuts).
 - **Under the hood:** the legalization engine lives in `PKHeX.AutoMod` (vendored from
   [santacrab2/PKHeX-Plugins](https://github.com/santacrab2/PKHeX-Plugins), see
   [`PKHeX.AutoMod/VENDORED.md`](../PKHeX.AutoMod/VENDORED.md)) and picks an encounter, ball,
@@ -25,7 +23,7 @@ ready-to-inject `PKM` — same engine as the original Windows Auto Legality Mod 
 Fills an entire Pokédex's worth of boxes with legal Pokémon, one per species (and, where relevant,
 per form), using the same Auto-Legality engine as the Showdown importer.
 
-- **Open it:** Tools → Generate Living Dex.
+- **Open it:** **Tools → Save Editors → Generate Living Dex…** (or `Ctrl+K` launcher).
 - **What it does:** walks the currently loaded save's Pokédex, generates a legal encounter for
   each missing entry, and places it into open box slots. It reports which species it couldn't
   place (no free slot, no legal encounter for that game) rather than silently skipping them.
@@ -46,7 +44,7 @@ one slot at a time in the main editor.
 Reads and writes Pokémon directly on a running Nintendo Switch game over the local network,
 instead of editing an exported save file.
 
-- **Open it:** Tools → LiveHeX.
+- **Open it:** **Tools → Save Editors → LiveHeX…** (or `Ctrl+K` launcher).
 - **Requires:** the console must be running
   [**sys-botbase**](https://github.com/olliz0r/sys-botbase) (a homebrew sysmodule — requires a
   hackable/CFW Switch) and be reachable over Wi-Fi; enter its IP address in the LiveHeX window to
@@ -65,7 +63,7 @@ instead of editing an exported save file.
 
 Automatic backups of every save you open or write, plus a tool to compare two saves slot-by-slot.
 
-- **Open it:** Tools → Backup Manager.
+- **Open it:** **Tools → Save Editors → Backup Manager…** (and **Compare Saves…** in the same menu).
 - **What it does:** `SaveBackupService` (`PKHeX.Infrastructure/SaveBackupService.cs`) snapshots a
   save before it's overwritten, timestamped and kept in the app's per-platform data directory (see
   Platform config/data directories below). The Backup Manager window lists all backups for the
@@ -74,14 +72,14 @@ Automatic backups of every save you open or write, plus a tool to compare two sa
 
 ## Theme system
 
-Dark, Light, High Contrast, and Follow System themes, switchable at runtime with no restart.
+Dark and Light themes, switchable at runtime from the top bar or Settings with no restart.
 
-- **Change it:** Options → Settings → Appearance → Theme.
+- **Change it:** top-bar theme selector, or **Help → Settings → Appearance → Theme**.
 - **Implementation:** `PKHeX.Avalonia/Services/ThemeService.cs` applies the selection via
-  Avalonia's `ThemeVariant` (High Contrast is a custom variant defined in
-  `PKHeX.Avalonia/Services/AppThemeVariants.cs`, layered on the Dark palette); resource
-  dictionaries live in `PKHeX.Avalonia/Styles/Theme.axaml`. Follow System tracks the OS light/dark
-  setting live. Your choice persists in app settings across restarts.
+  Avalonia's `ThemeVariant`; resource dictionaries live in `PKHeX.Avalonia/Styles/Theme.axaml`.
+  `HighContrast` and `System` remain readable legacy `AppTheme` enum values for older settings
+  files, and the `HighContrast` dictionary stays in `Theme.axaml` for compatibility. Your choice
+  persists in app settings across restarts.
 
 ## Localization (10 languages)
 
@@ -98,9 +96,7 @@ and locations show in English.
   English rather than showing blank text or a raw key.
 - **Contributing a translation or fixing one:** see [CONTRIBUTING.md](../CONTRIBUTING.md), which
   covers the file format, placeholders, menu-mnemonic conventions, and the guardrail tests.
-- **Status:** the core application shell is fully localized; a backlog of less-common editor
-  dialogs is tracked in `Tests/PKHeX.Avalonia.Tests/localization-allowlist.txt` and localized
-  incrementally.
+- **Status:** all application shell views and editor ViewModels are localized (`Tests/PKHeX.Avalonia.Tests/localization-allowlist.txt` is currently empty).
 
 ## In-app update checker
 
