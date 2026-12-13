@@ -20,8 +20,10 @@ dotnet test PKHeX.sln -c Release
 dotnet publish PKHeX.Avalonia -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true
 ```
 
-CI (`.github/workflows/ci.yml`) builds and tests on Windows, macOS, and Linux for every push and
-pull request. `release.yml` builds installers/packages once per evening (or when dispatched at the
+CI (`.github/workflows/ci.yml`) runs an Ubuntu Release build on pushes and pull requests (run
+`dotnet test PKHeX.sln -c Release` locally before opening a PR; the full three-platform
+test/catalog/visual-regression matrix lives in `.github/workflows/full-check.yml` for manual
+dispatch). `release.yml` builds installers/packages once per evening (or when dispatched at the
 end of a work round) — see
 [packaging.md](packaging.md).
 

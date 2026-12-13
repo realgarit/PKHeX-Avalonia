@@ -310,7 +310,7 @@ Other release targets are `linux-x64`, `osx-arm64`, and `osx-x64`. Installers, D
 | `PKHeX.Avalonia` | Desktop host, composition root, views, controls, themes | Core, Application, Infrastructure, Presentation |
 | `PKHeX.AutoMod` | Vendored Auto-Legality Mod engine | Core |
 
-Tests cover Core behavior, Avalonia controls/ViewModels, headless rendering, and architecture boundaries. CI builds and tests on Windows, macOS, and Linux.
+Tests cover Core behavior, Avalonia controls/ViewModels, headless rendering, and architecture boundaries. Builds and tests target Windows, macOS, and Linux.
 
 Shared repository instructions are in [AGENTS.md](AGENTS.md). Contributions go through branches and pull requests. Keep consumer changes outside the Core mirror, add user-facing strings to all ten language resources, and include relevant regression coverage. CI owns the application version bump; do not edit `UIVersion` in a PR.
 

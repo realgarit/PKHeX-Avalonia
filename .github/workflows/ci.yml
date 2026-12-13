@@ -1,3 +1,5 @@
+# Hosting only since 2026-12-10 (owner): one Ubuntu build, no tests. The old three-platform job with the tests,
+# the catalog checks and the visual regression report is full-check.yml, started by hand.
 name: CI
 
 on:
@@ -24,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
 
@@ -65,62 +67,3 @@ jobs:
       - name: Build
         if: steps.changes.outputs.docs_only != 'true'
         run: dotnet build PKHeX.sln -c Release --no-restore
-
-      - name: Install Linux integration test tools
-        if: runner.os == 'Linux' && steps.changes.outputs.docs_only != 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y appstream desktop-file-utils python3-gi
-
-      - name: Test
-        if: steps.changes.outputs.docs_only != 'true'
-        run: dotnet test PKHeX.sln -c Release --no-build --logger "trx;LogFileName=results.trx" --blame-hang-timeout 5m --blame-hang-dump-type none
-
-      - name: Validate Linux catalog metadata
-        if: runner.os == 'Linux' && steps.changes.outputs.docs_only != 'true'
-        shell: bash
-        run: |
-          /usr/bin/python3 .github/scripts/test-linux-installer.py
-          # Exercise production staging with a tiny executable; this validates
-          # desktop/AppStream metadata without rebuilding the published payload.
-          mkdir -p tmp/catalog-validation/publish
-          printf '#!/bin/sh\nexit 0\n' > tmp/catalog-validation/publish/PKHeX.Avalonia
-          chmod +x tmp/catalog-validation/publish/PKHeX.Avalonia
-          VERSION=$(sed -n 's/.*<UIVersion>\(.*\)<\/UIVersion>.*/\1/p' Directory.Build.props)
-          bash .github/scripts/prepare-appdir.sh tmp/catalog-validation/publish \
-            tmp/catalog-validation/AppDir "$VERSION" "$(git rev-parse HEAD)"
-
-      - name: Report slow test cases
-        if: always() && steps.changes.outputs.docs_only != 'true'
-        shell: bash
-        run: python .github/scripts/report-test-durations.py
-
-      - name: Report visual regression summary
-        if: always() && steps.changes.outputs.docs_only != 'true'
-        shell: bash
-        run: |
-          # One line per baseline frame (docs/visual-regression.md); mismatches also upload
-          # expected/actual/diff PNGs in the test-results artifact below.
-          find . -path '*TestResults/visual-regression/visual-summary.txt' | while read -r f; do
-            { echo "### Visual regression (${{ matrix.os }})"; echo '```'; cat "$f"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          done
-
-      - name: Upload test results
-        if: always() && steps.changes.outputs.docs_only != 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-results-${{ matrix.os }}
-          path: |
-            **/TestResults/*.trx
-            **/TestResults/**/Sequence*.xml
-            **/TestResults/stat-experience-*.png
-            **/TestResults/stat-experience-*.txt
-            **/TestResults/events4-*.png
-            **/TestResults/events4-*.txt
-            **/TestResults/encounter-layout-*.png
-            **/TestResults/encounter-layout-*.txt
-            **/TestResults/numeric-fields-*.png
-            **/TestResults/numeric-fields-*.txt
-            **/TestResults/visual-regression/*.png
-            **/TestResults/visual-regression/visual-summary.txt
-          retention-days: 14

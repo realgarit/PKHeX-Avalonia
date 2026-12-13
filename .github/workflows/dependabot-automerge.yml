@@ -1,16 +1,16 @@
 # Merges a Dependabot PR without a person when Renovate on git.realgar.ch
 # would automerge it too (realgarit/renovate-config, config.js packageRules):
 #
-# - every updated dependency is a minor or patch update, and
-# - it is a GitHub Actions update or a direct development dependency, and
-# - it is not playwright, @playwright/test, node or @types/node.
+# - every updated dependency is a minor or patch update.
 #
-# Everything else stays open for review. The job waits until every other
-# check on the PR head is done and green, and at least one passed. A merge
+# Major updates stay open for review. Since 2026-12-10 (owner) every minor and
+# patch update merges by itself: production dependencies, Playwright and Node
+# included. The job waits until every other check on the PR head is done and
+# green. A repository without a pull request check merges after a short wait. A merge
 # made with GITHUB_TOKEN does not start push workflows, so DISPATCH names the
 # workflows to start on main afterwards (they need workflow_dispatch).
 #
-# Same script as fuenf-labs' reusable-dependabot-automerge.yml. Change both.
+# fuenf-labs' reusable-dependabot-automerge.yml still has the stricter rules of before 2026-12-10.
 name: dependabot-automerge
 
 on:
@@ -44,17 +44,12 @@ jobs:
           script: |
             const deps = JSON.parse(process.env.DEPS || '[]');
             const minorOrPatch = ['version-update:semver-minor', 'version-update:semver-patch'];
-            const alwaysReview = ['playwright', '@playwright/test', 'node', '@types/node'];
             const held = [];
             if (deps.length === 0) held.push('Dependabot metadata lists no dependency');
             for (const dep of deps) {
               const name = dep.dependencyName;
               if (!minorOrPatch.includes(dep.updateType)) {
                 held.push(`${name} is ${dep.updateType || 'not a version update'}`);
-              } else if (alwaysReview.includes(name) || name.startsWith('mcr.microsoft.com/playwright')) {
-                held.push(`${name} always needs a person`);
-              } else if (dep.packageEcosystem !== 'github_actions' && dep.dependencyType !== 'direct:development') {
-                held.push(`${name} is ${dep.dependencyType}`);
               }
             }
             if (held.length > 0) {
@@ -67,6 +62,8 @@ jobs:
             const sha = pr.head.sha;
             const green = ['success', 'skipped', 'neutral'];
             const deadline = Date.now() + Number(process.env.WAIT_MINUTES) * 60 * 1000;
+            // Checks need a moment to register. Without this wait a PR whose check has not started yet would merge at once.
+            await new Promise((resolve) => setTimeout(resolve, 90 * 1000));
             for (;;) {
               const runs = (await github.paginate(github.rest.checks.listForRef, {
                 owner, repo, ref: sha, filter: 'latest', per_page: 100,
@@ -83,10 +80,6 @@ jobs:
                 ];
                 if (failed.length > 0) {
                   core.notice(`Not merged, these checks are not green: ${failed.join(', ')}`);
-                  return;
-                }
-                if (!runs.some((run) => run.conclusion === 'success') && combined.statuses.length === 0) {
-                  core.notice('Not merged: no other check passed on this PR.');
                   return;
                 }
                 break;
