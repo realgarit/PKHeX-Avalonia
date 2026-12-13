@@ -663,11 +663,6 @@ public sealed class ResponsiveShellTests
     {
         var views = new[]
         {
-            "AccessorEditor.axaml",
-            "BoxListEditor.axaml",
-            "DatabaseEditor.axaml",
-            "EncountersEditor.axaml",
-            "EventWorkEditor.axaml",
             "FolderList.axaml",
             "GearBREditor.axaml",
             "KChart.axaml",
@@ -696,7 +691,7 @@ public sealed class ResponsiveShellTests
         foreach (var view in new[] { "MoveShopEditor.axaml", "SealStickers8bEditor.axaml", "TechRecordEditor.axaml", "Underground8bEditor.axaml" })
             Assert.Contains("Common_Save", ReadSourceFile("Views", view));
 
-        foreach (var view in new[] { "EventWorkEditor.axaml", "GearBREditor.axaml", "Link6Editor.axaml", "Misc8aEditor.axaml", "SecretBase6Editor.axaml", "SimpleTrainerEditor.axaml" })
+        foreach (var view in new[] { "GearBREditor.axaml", "Link6Editor.axaml", "Misc8aEditor.axaml", "SecretBase6Editor.axaml", "SimpleTrainerEditor.axaml" })
             Assert.Contains("editor-section-padded", ReadSourceFile("Views", view));
 
         Assert.Contains("database-filter-pane", ReadSourceFile("Views", "SecretBase3Editor.axaml"));

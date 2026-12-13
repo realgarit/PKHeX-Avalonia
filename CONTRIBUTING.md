@@ -1,9 +1,6 @@
 # Contributing to PKHeX-Avalonia
 
-Thanks for helping improve the Avalonia UI for PKHeX! This document covers the contribution area most
-open to community help: **UI translations**. (For code contributions, keep `PKHeX.Core` and the
-vendored `PKHeX.AutoMod` byte-for-byte with upstream — never edit them; port behaviour into the
-Avalonia layers instead.)
+Thanks for helping improve the Avalonia UI for PKHeX! This document covers the contribution area most open to community help: **UI translations**. For code contributions, start with the [development guide](docs/development.md) and [AGENTS.md](AGENTS.md) — keep `PKHeX.Core` and the vendored `PKHeX.AutoMod` byte-for-byte with upstream and port behaviour into the Avalonia layers instead.
 
 ## UI localization (translating the app shell)
 
@@ -35,7 +32,7 @@ The initial non-English files are a machine-assisted first pass — **native rev
 - XAML uses the `{loc:Loc Key}` markup extension (`PKHeX.Avalonia/Localization/LocExtension.cs`), e.g.
   `Header="{loc:Loc Menu_File}"`. It binds through the active-language property so switching the
   language re-renders every visible string live, no restart.
-- The active language follows the language selector (menu **Options → Language**, or **Settings →
+- The active language follows the language selector (menu **Help → Language**, or **Settings →
   Appearance → Language**) and is persisted in `AppSettings.DisplayLanguage`.
 
 ### Fixing or adding a translation
@@ -58,7 +55,7 @@ The initial non-English files are a machine-assisted first pass — **native rev
 1. Add the key + English value to `en.json`.
 2. Reference it: `{loc:Loc My_New_Key}` in XAML, or `LocalizedStrings.Instance["My_New_Key"]` in a
    ViewModel. **Never hardcode a user-facing literal** — the audit test below will fail the build.
-3. Add the key (translated, or copy the English value as a placeholder) to the other eight files so
+3. Add the key (translated, or copy the English value as a placeholder) to the other nine files so
    they stay key-complete.
 
 ### Guardrail test
@@ -85,4 +82,4 @@ ViewModels are enforced by default. If you ever need to defer a file or justify 
 dotnet test Tests/PKHeX.Avalonia.Tests --filter "FullyQualifiedName~Localization"
 ```
 
-Then run the app and switch languages via **Options → Language** to confirm the UI updates live.
+Then run the app and switch languages via **Help → Language** to confirm the UI updates live.

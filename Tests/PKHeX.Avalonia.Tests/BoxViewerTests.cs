@@ -7,9 +7,8 @@ using PKHeX.Core;
 namespace PKHeX.Avalonia.Tests;
 
 /// <summary>
-/// Behavioral tests for BoxViewerViewModel and BoxListEditorViewModel.
+/// Behavioral tests for BoxViewerViewModel.
 /// BoxViewer loads one box at a time; navigation changes CurrentBox.
-/// BoxListEditor shows a summary of all boxes.
 /// </summary>
 public class BoxViewerTests(ITestOutputHelper output)
 {
@@ -207,81 +206,5 @@ public class BoxViewerTests(ITestOutputHelper output)
         Assert.Equal(2, vm.CurrentBox);
         Assert.Equal(5, vm.SelectedIndex);
         output.WriteLine($"Seek drove box view to box {vm.CurrentBox}, slot {vm.SelectedIndex} ✓");
-    }
-
-    // -----------------------------------------------------------------------
-    // BoxListEditorViewModel
-    // -----------------------------------------------------------------------
-
-    [Fact]
-    public void BoxListEditor_BoxCount_MatchesSave()
-    {
-        var sav = new SAV6XY();
-        var vm = new BoxListEditorViewModel(sav);
-
-        Assert.Equal(sav.BoxCount, vm.BoxCount);
-        Assert.Equal(sav.BoxCount, vm.Boxes.Count);
-        output.WriteLine($"Gen6: BoxListEditor has {vm.Boxes.Count} boxes ✓");
-    }
-
-    [Fact]
-    public void BoxListEditor_BlankSave_AllBoxesEmpty()
-    {
-        var sav = new SAV6XY();
-        var vm = new BoxListEditorViewModel(sav);
-
-        Assert.All(vm.Boxes, box => Assert.Equal(0, box.OccupiedSlots));
-        Assert.Equal("Box 1 (0/30)", vm.Boxes[0].Display);
-        output.WriteLine("Gen6 blank save: all boxes show 0 occupied ✓");
-    }
-
-    [Fact]
-    public void BoxListEditor_OccupiedCount_ReflectsBoxContent()
-    {
-        var sav = new SAV6XY();
-        // Put 3 Pokémon in box 0
-        sav.SetBoxSlotAtIndex(new PK6 { Species = 1 }, 0, 0);
-        sav.SetBoxSlotAtIndex(new PK6 { Species = 4 }, 0, 1);
-        sav.SetBoxSlotAtIndex(new PK6 { Species = 7 }, 0, 2);
-
-        var vm = new BoxListEditorViewModel(sav);
-
-        Assert.Equal(3, vm.Boxes[0].OccupiedSlots);
-        Assert.Equal(0, vm.Boxes[1].OccupiedSlots);
-        output.WriteLine($"Gen6: box 0 has {vm.Boxes[0].OccupiedSlots} occupied, box 1 has {vm.Boxes[1].OccupiedSlots} ✓");
-    }
-
-    [Fact]
-    public void BoxListEditor_RefreshCommand_ReloadsBoxes()
-    {
-        var sav = new SAV6XY();
-        var vm = new BoxListEditorViewModel(sav);
-
-        var initialCount = vm.Boxes[0].OccupiedSlots;
-        Assert.Equal(0, initialCount);
-
-        // Add a PKM directly to save then refresh
-        sav.SetBoxSlotAtIndex(new PK6 { Species = 25 }, 0, 0);
-        vm.RefreshCommand.Execute(null);
-
-        Assert.Equal(1, vm.Boxes[0].OccupiedSlots);
-        output.WriteLine("BoxListEditor Refresh: detects new PKM ✓");
-    }
-
-    [Fact]
-    public void BoxListEditor_ClearSelectedBox_RemovesPKM()
-    {
-        var sav = new SAV6XY();
-        sav.SetBoxSlotAtIndex(new PK6 { Species = 1 }, 0, 0);
-        sav.SetBoxSlotAtIndex(new PK6 { Species = 4 }, 0, 1);
-
-        var vm = new BoxListEditorViewModel(sav);
-        Assert.Equal(2, vm.Boxes[0].OccupiedSlots);
-
-        vm.SelectedBox = vm.Boxes[0];
-        vm.ClearSelectedBoxCommand.Execute(null);
-
-        Assert.Equal(0, vm.Boxes[0].OccupiedSlots);
-        output.WriteLine("BoxListEditor ClearSelectedBox: box 0 cleared ✓");
     }
 }

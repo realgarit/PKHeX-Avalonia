@@ -28,6 +28,10 @@ Start with [downloads and setup](../README.md#download) or the [five-step editin
 
 - [Contributing](../CONTRIBUTING.md): translation format, placeholders, and contribution checks.
 - [Development guide](development.md): build/test/run, architecture, upstream Core synchronization, vendored AutoMod, and releases.
+- [Icon system](icons.md): vector icon grid, theme tokens, and guardrail test.
+- [Visual regression baselines](visual-regression.md): 24-frame Skia acceptance matrix and baseline regeneration.
+- [Headless UI harness](../Tests/PKHeX.Avalonia.Tests/Harness/README.md): full-app headless testing and capability matrix.
+- [Gen 3 ticket state mappings](gen3-ticket-state-mappings.md): Emerald/FRLG/RS ticket flag and item ID reference.
 - [Screenshot generation](screenshots/README.md): reproduce the real-view headless captures and understand their fixture provenance.
 - [Repository instructions](../AGENTS.md): protected source, localization, versioning, and branch/PR conventions.
 

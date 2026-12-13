@@ -4,17 +4,21 @@
 For sandbox access and bundle updates, go directly to [Linux Flatpak](#linux-flatpak).
 The sections below are primarily for release maintainers.
 
+Quick links: [Artifact matrix](#artifact-matrix) · [macOS signing](#macos-signing--notarization) · [Windows installer](#windows-installer--code-signing) · [Linux AppImage](#appimage-catalog-metadata-and-updates) · [Linux Flatpak](#linux-flatpak) · [Flathub](#flathub) · [Homebrew & winget](#package-managers-homebrew-cask-winget).
+
 This document covers how `release.yml` builds installers for each platform,
 which secrets unlock real code signing / notarization, and how to submit the
 package-manager templates under `packaging/` once signed builds exist.
 
-Everything described here runs automatically on every release. Since 2026-08-28 a release is any
-push to `main` that touches something shippable — CI resolves the next version from the highest
-existing `v*` git tag, writes `<UIVersion>`, commits, tags, builds and publishes in a single run
-(see [`development.md`](development.md#uiversion-semver-convention--ci-owns-the-bump)). A manual
-`workflow_dispatch` with `dry_run=false` does the same for main's current tip; the default
-`dry_run=true` only prints what *would* be released. There are no manual signing steps — the
-workflow signs when it can and clearly labels artifacts as unsigned when it can't.
+Everything described here runs automatically on each release. `release.yml` runs on the
+19:00 UTC daily schedule (when releasable changes exist) or via a manual
+`workflow_dispatch` with `dry_run=false` at the end of a work round — merging to `main`
+does not release immediately. CI resolves the next version from the highest existing `v*`
+git tag, writes `<UIVersion>`, commits, tags, builds, and publishes in a single run (see
+[`development.md`](development.md#release-cadence-one-release-per-round)). The default
+`workflow_dispatch` (`dry_run=true`) only prints what *would* be released. There are no manual
+signing steps — the workflow signs when it can and clearly labels artifacts as unsigned when
+it can't.
 
 ## Artifact matrix
 

@@ -51,11 +51,6 @@
         <Setter Property="BorderBrush" Value="{DynamicResource ThemeBorderMutedBrush}" />
     </Style>
 
-    <Style Selector="TextBox.form-control">
-        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-
     <Style Selector="TextBlock.form-label">
         <Setter Property="FontSize" Value="11" />
         <Setter Property="FontWeight" Value="SemiBold" />

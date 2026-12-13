@@ -1,5 +1,7 @@
 # Development guide
 
+Quick links: [Build, run, test](#build-run-test) · [Architecture](#clean-architecture-layer-map) · [PKHeX.Core mirror](#pkhexcore-11-mirror-policy) · [PKHeX.AutoMod](#pkhexautomod-vendored-not-mirrored) · [UIVersion & releases](#uiversion-semver-convention--ci-owns-the-bump) · [Localization](#localization-contribution-guide) · [Test suite](#test-suite-overview). See [AGENTS.md](../AGENTS.md) for agent workflow rules.
+
 ## Build, run, test
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
@@ -25,15 +27,16 @@ end of a work round) — see
 
 ## Clean Architecture layer map
 
-The code is split into five projects so the UI never touches PKHeX's core logic directly, and so
+The code is split into six projects so the UI never touches PKHeX's core logic directly, and so
 dependencies only ever point one way:
 
 ```
-PKHeX.Avalonia  ──depends on──▶  PKHeX.Presentation, PKHeX.Application, PKHeX.Infrastructure, PKHeX.Core
-PKHeX.Infrastructure ──depends on──▶  PKHeX.Application, PKHeX.Core
-PKHeX.Presentation ──depends on──▶  PKHeX.Application, PKHeX.Core
-PKHeX.Application ──depends on──▶  PKHeX.Core
-PKHeX.Core ──depends on──▶  (nothing in this repo)
+PKHeX.Avalonia       ──depends on──▶  PKHeX.Presentation, PKHeX.Application, PKHeX.Infrastructure, PKHeX.Core
+PKHeX.Infrastructure ──depends on──▶  PKHeX.Application, PKHeX.Core, PKHeX.AutoMod
+PKHeX.Presentation   ──depends on──▶  PKHeX.Application, PKHeX.Core
+PKHeX.Application    ──depends on──▶  PKHeX.Core
+PKHeX.AutoMod        ──depends on──▶  PKHeX.Core
+PKHeX.Core           ──depends on──▶  (nothing in this repo)
 ```
 
 | Project | What it does |
@@ -184,8 +187,8 @@ UI-chrome translations (menus, dialogs, settings, status text — not game data,
 `PKHeX.Core`'s `GameInfo.Strings` already localizes) live in
 `PKHeX.Presentation/Localization/Strings/*.json`, one file per language, with `en.json` as the
 source of truth. See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full guide: file format,
-placeholder/mnemonic rules, how to add a new string, and how to migrate one of the still-unlocalized
-editor dialogs off the allowlist.
+placeholder/mnemonic rules, how to add a new string across all ten files, and the localization
+guardrail tests (`localization-allowlist.txt` is currently empty).
 
 ## Test suite overview
 
@@ -203,13 +206,16 @@ an intended UI change, regenerate them on Windows with
 and review the changed PNGs. See [visual-regression.md](visual-regression.md) for the matrix, the
 diff thresholds and what still needs a native review.
 
-Guardrail/audit tests worth knowing about, all under `Tests/PKHeX.Avalonia.Tests/`:
+Guardrail/audit tests worth knowing about, all under `Tests/PKHeX.Avalonia.Tests/` (see also the
+[headless UI harness](../Tests/PKHeX.Avalonia.Tests/Harness/README.md)):
 
 - **`AccessibilityAuditTests.cs`** — scans every `.axaml` view for icon-only buttons missing an
   `AutomationProperties.Name`.
 - **`LocalizationAuditTests.cs`** — fails the build if a view or ViewModel introduces a hardcoded
-  user-facing string instead of going through the localization resource system (dialogs not yet
-  migrated are tracked in `localization-allowlist.txt`).
+  user-facing string instead of going through the localization resource system (`localization-allowlist.txt`
+  is currently empty).
+- **`IconSystemTests.cs`** — rejects emoji and raw glyph characters in `.axaml` views; use
+  `PathIcon` entries from `Styles/Icons.axaml` (see [icons.md](icons.md)).
 - **`LegalityAuditTests.cs`** — covers the whole-save legality audit tool.
 - **`SaveLoadAuditTests.cs`** — round-trips every bundled test save through load/save.
 

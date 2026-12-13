@@ -1,20 +1,20 @@
 ---
 name: new-generation-editor
-description: Use when adding a new generation-specific save-data editor (a "Misc Editor"-style dialog scoped to one SAV<N> type, e.g. coins/BP/flags/records) to PKHeX-Avalonia — scaffolds the View, ViewModel, ViewLocator entry, open-command, and menu wiring across the Clean Architecture layers.
+description: Use when adding a new generation-specific save-data editor (a "Misc Editor"-style dialog scoped to one SAV<N> type, e.g. coins/BP/flags/records) to PKHeX-Avalonia — scaffolds the View, ViewModel, ViewLocator entry, open-command, localization, and capability-registry menu wiring across the Clean Architecture layers.
 ---
 
 # New Generation Editor
 
 ## Overview
 
-PKHeX-Avalonia's generation-specific editors (`Misc3Editor`, `Misc4Editor`, `Misc7Editor`, `PokeathlonEditor`, etc.) all follow one wiring pattern across the Clean Architecture split. Missing any one of the 5 steps below leaves a dead command or an unreachable dialog — this happened for several existing `OpenMisc*Command`s, which have a ViewModel/View/ViewLocator entry but **no menu item**, so they're unreachable from the UI. Don't repeat that gap.
+PKHeX-Avalonia's generation-specific editors (`Misc3Editor`, `Misc4Editor`, `Misc7Editor`, `PokeathlonEditor`, etc.) follow one wiring pattern across the Clean Architecture split. Tools menus, the `Ctrl+K` tool launcher, and configurable keyboard shortcuts all share one capability registry in `MainWindowViewModel.Workspaces.cs`.
 
 ## When to Use
 
 - Adding a dialog that edits fields specific to one generation/game family (e.g. "Gen 10 Ribbons", "Misc (Gen 10)").
 - NOT for fields that already have a cross-gen editor (Pokédex, Trainer Card, Box tools) — extend those instead.
 
-## The 5 Steps
+## The 6 Steps
 
 1. **ViewModel** — `PKHeX.Presentation/ViewModels/Misc<N>EditorViewModel.cs`
    - `partial class`, inherits `ViewModelBase`, constructor takes the concrete save type (`SAV<N>`, not the base `SaveFile`).
@@ -23,7 +23,8 @@ PKHeX-Avalonia's generation-specific editors (`Misc3Editor`, `Misc4Editor`, `Mis
    - Reference: [Misc4EditorViewModel.cs](../../../PKHeX.Presentation/ViewModels/Misc4EditorViewModel.cs)
 
 2. **View** — `PKHeX.Avalonia/Views/Misc<N>Editor.axaml` + `.axaml.cs`
-   - Code-behind is just `InitializeComponent()` in the constructor — no logic in code-behind.
+   - Set `x:DataType="vm:Misc<N>EditorViewModel"` for compiled bindings; keep code-behind to `InitializeComponent()`.
+   - Use `{loc:Loc Key}` for all user-facing strings, `AutomationProperties.Name` on icon-only controls, and vector `PathIcon` glyphs from `PKHeX.Avalonia/Styles/Icons.axaml` (no emoji/raw glyphs).
    - Reference: [Misc4Editor.axaml.cs](../../../PKHeX.Avalonia/Views/Misc4Editor.axaml.cs)
 
 3. **ViewLocator entry** — `PKHeX.Avalonia/ViewLocator.cs`
@@ -38,31 +39,35 @@ PKHeX-Avalonia's generation-specific editors (`Misc3Editor`, `Misc4Editor`, `Mis
        if (CurrentSave is not SAV<N> sav) return;
        await _windowService.ShowDialogAsync(
            new Misc<N>EditorViewModel(sav),
-           "Misc Editor (Gen <N>)");
+           T("Dialog_Misc<N>Editor"));
    }
    ```
-   The generation type-check (`CurrentSave is not SAV<N> sav`) is the guard — it's what makes the command safely bindable everywhere while only doing something for the right save type.
+   The generation type-check (`CurrentSave is not SAV<N> sav`) is the guard — it makes the command safely bindable everywhere while only opening for the right save type.
 
-5. **Menu entry** — `PKHeX.Avalonia/Views/MainWindow.axaml`, inside the relevant `<MenuItem Header="Gen <N>">` block:
-   ```xml
-   <MenuItem Header="Misc (Gen <N>)" Command="{Binding OpenMisc<N>Command}" />
-   ```
-   If a `Gen <N>` top-level menu doesn't exist yet (brand-new generation), add it as a sibling of the existing `<MenuItem Header="Gen <N-1>">` block, in generation order — match the indentation of its immediate neighbors, not the block above it (existing gen blocks are inconsistently indented; don't propagate that or "fix" it as a drive-by).
+5. **Capability-registry & menu wiring** — `PKHeX.Presentation/ViewModels/MainWindowViewModel.Workspaces.cs`
+   - Register the command inside `InitializeToolLauncherItems()` using `RegisterMenuCapability` (or `RegisterConditionalMenuCapability` / a shared predicate in [`SaveEditorCapabilities.cs`](../../../PKHeX.Presentation/ViewModels/SaveEditorCapabilities.cs) when multiple save types qualify):
+     ```csharp
+     RegisterMenuCapability("Menu_Gen<N>_Misc", OpenMisc<N>Command, "Menu_Gen<N>",
+         applies: static s => s is SAV<N>);
+     ```
+   - `MainWindow.axaml` binds the **Tools** menu directly to `AvailableToolMenuGroups`, so do **not** add hardcoded `<MenuItem Header="Gen <N>">` items in `MainWindow.axaml`.
+   - Adding a command to the capability registry automatically derives a shortcut action ID from the command name (`OpenMisc<N>`). Update `Tests/PKHeX.Avalonia.Tests/Shortcuts/shortcut-action-ids.txt` (see `CapabilityMatrixTests` / shortcut tests).
 
-   **Do not skip this step even though some existing `OpenMisc*Command`s lack it** — those are a known gap, not the pattern to follow.
+6. **Localization** — `PKHeX.Presentation/Localization/Strings/*.json`
+   - Add every new UI key (including the menu label and dialog title) to **all 10** language JSON files (`de`, `en`, `es`, `fr`, `it`, `ja`, `ko`, `pt-BR`, `zh-Hans`, `zh-Hant`).
 
 ## Verifying
 
-- Build: `dotnet build PKHeX.sln -c Release`
-- Launch the app, load a save of the target generation, open the new menu item, confirm the dialog appears and fields round-trip (edit → save → reload).
-- Add a test alongside the existing `Misc<N>EditorTests.cs` files in `Tests/PKHeX.Avalonia.Tests/` if the editor has non-trivial field logic (bit-packed flags, checksums, etc.).
+- Build & test: `dotnet build PKHeX.sln -c Release` (0 warnings) and `dotnet test PKHeX.sln -c Release` (checks `LocalizationAuditTests`, `AccessibilityAuditTests`, `IconSystemTests`, `CapabilityMatrixTests`, and shortcut IDs).
+- Launch the app, load a save of the target generation, open the new item from **Tools → Gen \<N\>** (or `Ctrl+K`), confirm the dialog appears and fields round-trip (edit → save → reload).
+- Add unit/workflow tests in `Tests/PKHeX.Avalonia.Tests/` alongside existing `Misc*EditorTests.cs` files when the editor has non-trivial field logic.
 
 ## Common Mistakes
 
 | Mistake | Fix |
 |---|---|
 | ViewModel constructor takes `SaveFile` instead of `SAV<N>` | Use the concrete type — the whole point is generation-specific fields only that type exposes |
-| Forgot the ViewLocator entry | Dialog throws/no-ops at runtime with no compile error — Presentation and Avalonia aren't statically linked here |
-| Forgot the menu entry (step 5) | Command exists and compiles but is unreachable from the UI — grep `Command="{Binding Open<Name>Command}"` across `.axaml` to confirm it's wired |
-| Logic in the View's code-behind | Keep code-behind to `InitializeComponent()`; put logic in the ViewModel |
-| Editing `PKHeX.Core` to add a helper for the new editor | Don't — `PKHeX.Core` must stay 1:1 with upstream. Put helpers in `PKHeX.Application`/`PKHeX.Presentation` instead |
+| Hardcoding `<MenuItem>` in `MainWindow.axaml` or skipping `InitializeToolLauncherItems` | Register in `MainWindowViewModel.Workspaces.cs` via `RegisterMenuCapability` |
+| Hardcoding English strings or dialog titles | Add keys to all 10 JSON files and use `{loc:Loc ...}` / `T("...")` |
+| Forgetting `ViewLocator.cs` or `shortcut-action-ids.txt` | Register in `ViewLocator.Map` and update the golden shortcut action ID list if tests fail |
+| Editing `PKHeX.Core` to add a helper | Don't — `PKHeX.Core` must stay 1:1 with upstream. Put helpers in `PKHeX.Application`/`PKHeX.Presentation` instead |
