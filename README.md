@@ -65,71 +65,50 @@ See [macOS signing and first launch](docs/packaging.md#macos-stable-self-signed-
 <details>
 <summary><strong>Linux — Flathub (recommended)</strong></summary>
 
-PKHeX-Avalonia is available on [Flathub](https://flathub.org/apps/io.github.realgarit.PKHeX-Avalonia) for x86_64 and ARM64. Install it from your software center, or run:
+Available on [Flathub](https://flathub.org/apps/io.github.realgarit.PKHeX-Avalonia) for x86_64 and ARM64. Install from your software center, or run:
 
 ```bash
 flatpak install flathub io.github.realgarit.PKHeX-Avalonia
 flatpak run io.github.realgarit.PKHeX-Avalonia
 ```
 
-`flatpak update` and your software center deliver new versions. Each GitHub release is submitted to Flathub automatically; Flathub then test-builds, builds and publishes it, so its version can trail the latest GitHub release by a few hours. The in-app updater shows release notes but leaves Flatpak updates to Flatpak.
-
-Use **File → Open** and **Save As** to grant access to files through the desktop portal. Settings and backups are stored in `~/.var/app/io.github.realgarit.PKHeX-Avalonia/`. See the [Flatpak guide](docs/packaging.md#linux-flatpak) for file access, permissions, and troubleshooting.
-
-**Moving from the GitHub `.flatpak` bundle:** both packages use the same app ID, so remove the bundle first. `flatpak uninstall` keeps your settings and backups unless you add `--delete-data`.
-
-```bash
-flatpak uninstall io.github.realgarit.PKHeX-Avalonia
-flatpak install flathub io.github.realgarit.PKHeX-Avalonia
-```
+Updates arrive through `flatpak update` (Flathub builds can trail a GitHub release by a few hours). Use **File → Open** and **Save As** to grant portal file access. See the [Flatpak guide](docs/packaging.md#linux-flatpak) for permissions, data paths, and migrating from the standalone bundle.
 
 </details>
 
 <details>
 <summary><strong>Linux — portable AppImage or ZIP</strong></summary>
 
-Download the x86_64 AppImage, make that file executable, and launch it. Replace `<version>` with the downloaded release number:
+Both portable packages are for **x86_64** (not ARM). Download and run the AppImage:
 
 ```bash
 chmod +x "PKHeX-Avalonia-<version>-x86_64.AppImage"
 ./"PKHeX-Avalonia-<version>-x86_64.AppImage"
 ```
 
-Alternatively, extract the Linux ZIP and run its executable. Both packages are for **x86_64**, not ARM. The .NET runtime is bundled; Linux system libraries are still required. If FUSE is unavailable, pass `--appimage-extract-and-run` to the AppImage.
-
-The companion `.AppImage.zsync` release file supports AppImageUpdate. See [AppImage requirements and updates](docs/packaging.md#appimage-catalog-metadata-and-updates).
-
-**Install with one command:** on a supported x86_64 Linux desktop with Bash, `curl`, `python3`, and `sha256sum`, run:
+Or install into `~/.local/opt/PKHeX-Avalonia` with a menu entry (no root required):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/realgarit/PKHeX-Avalonia/main/Scripts/install.sh | bash
 ```
 
-The script verifies the release's SHA-256 digest, installs a stable `~/.local/opt/PKHeX-Avalonia/PKHeX-Avalonia.AppImage`, and adds a menu entry and icon under `$XDG_DATA_HOME` (default `~/.local/share`). No root access is needed. To select a release, use `bash -s -- --version <x.y.z>` instead of `bash` at the end of the command.
+Pass `bash -s -- --version <x.y.z>` for a specific release, or `bash -s -- --uninstall` to remove the AppImage and menu entry while keeping saves, settings, and backups. Alternatively, extract the Linux ZIP and run its executable.
 
-When running an AppImage, **Settings → Linux desktop integration → Add to application menu** installs a copy in the same location. Launch that copy from the menu for subsequent use; the in-app updater updates the running copy. **Remove from application menu** removes only the entry and icon, keeping the executable so you can add it again.
-
-To uninstall the installed AppImage as well as its entry and icon:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/realgarit/PKHeX-Avalonia/main/Scripts/install.sh | bash -s -- --uninstall
-```
-
-Uninstall preserves save files, settings, and backups. AppImage updates use the stable filename in the same directory; an unrelated existing file with that name is left untouched and the update stops.
+See [AppImage requirements and updates](docs/packaging.md#appimage-catalog-metadata-and-updates) for FUSE fallback (`--appimage-extract-and-run`), `.zsync` delta updates, and in-app desktop integration.
 
 </details>
 
 <details>
 <summary><strong>Linux — FlatPark or the standalone Flatpak bundle</strong></summary>
 
-**FlatPark:** the community repository [FlatPark](https://flatpark.org/apps/io.github.realgarit.PKHeX-Avalonia/) also lists PKHeX-Avalonia. It installs the unchanged Linux release ZIP with the same permissions as our Flatpak package except the Wayland socket (native Wayland is an opt-in setting), and `flatpak update` keeps it current. FlatPark is maintained independently from this project and uses its own signing key. Report app problems in this repository; see the [Flatpak guide](docs/packaging.md#community-flatpark-repository).
+**FlatPark** (independently maintained community repo; see [details](docs/packaging.md#community-flatpark-repository)):
 
 ```bash
 flatpak remote-add --if-not-exists --user flatpark https://dl.flatpark.org/flatpark.flatpakrepo
 flatpak install --user flatpark io.github.realgarit.PKHeX-Avalonia
 ```
 
-**Standalone bundle:** each GitHub release also includes an x86_64 `.flatpak` bundle. Install Flatpak and your desktop's XDG portal backend, then install the downloaded bundle:
+**Standalone `.flatpak` bundle** (x86_64 release asset; no update remote — reinstall newer bundles to update):
 
 ```bash
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -137,9 +116,7 @@ flatpak install --user ./PKHeX-Avalonia-linux-x86_64.flatpak
 flatpak run io.github.realgarit.PKHeX-Avalonia
 ```
 
-The bundle has no update remote: to update it, download a newer release and repeat the install command.
-
-Flathub, FlatPark, and the bundle all use the same app ID, so install only one of them.
+Flathub, FlatPark, and the bundle share the same app ID, so install only one.
 
 </details>
 
@@ -160,7 +137,7 @@ The Homebrew and winget files under `packaging/` are distribution templates. The
 4. Edit Main, Stats, Met, Moves, or OT/Misc fields. Use **More** for additional sections, then the slot's **Set** action to place the edited Pokémon back into a slot.
 5. Use **File → Save As** for a separate copy, or **Save** to update the loaded file.
 
-Pokémon-file import requires a compatible save to be open. Available fields and tools depend on the save and Pokémon format. Legality results describe the checks supported by the current engine; they do not guarantee acceptance by online services.
+You can also edit standalone Pokémon files without a save via **File → Open Pokémon File…** or **File → New Pokémon Workspace…**. Available fields and tools depend on the save and Pokémon format. Legality results describe the checks supported by the current engine; they do not guarantee acceptance by online services.
 
 ## Features
 
@@ -171,7 +148,7 @@ Pokémon-file import requires a compatible save to be open. Available fields and
 - Save support across Generations 1–9, including Let's Go, Legends: Arceus, BDSP, and Legends: Z-A, as supported by the bundled Core engine.
 - Edit species, forms, abilities, held items, stats, IVs/EVs, moves, met data, trainer identities, ribbons, and memories where the format supports them.
 - Live legality reports, derived characteristics alongside stats, numeric Met Location tooltips, and generation-aware trainer IDs.
-- Box and party navigation, slot moves/copies, file drag-and-drop, and detached Box/Party windows. Undo/redo covers supported slot operations.
+- Box and party navigation, slot moves/copies, file drag-and-drop, and detached Box, Party, and Pokémon Editor windows. Undo/redo covers supported slot operations.
 - Alpha, Shiny, Gigantamax, held-item, egg, legality, and storage markers where supported. Multiple states can appear together; the separate Box Viewer keeps its own box and selection.
 - Pokémon-file and Showdown import/export, with format conversion where Core supports it.
 - Trainer, inventory, Pokédex, batch, Hall of Fame, Secret Base, and other game-specific editors.
@@ -203,7 +180,7 @@ Use **Tools**, or **Ctrl+K** to search the tool launcher. The tool catalog refle
 - Light and Dark themes, switchable at runtime from the top bar or Settings.
 - Ten interface languages: English, German, Spanish, French, Italian, Japanese, Korean, Simplified Chinese, Traditional Chinese, and Brazilian Portuguese (interface only; game data such as species and move names stays in English). Switch through **Help → Language**.
 - Compact and comfortable density settings, a resizable shell, and Pokémon, Save, and Reports workspaces.
-- Keyboard navigation, contextual accessible control names, and visible focus. See [accessibility and shortcuts](docs/accessibility.md).
+- Keyboard navigation, customizable shortcuts (**Help → Keyboard Shortcuts…**), contextual accessible control names, and visible focus. See [accessibility and shortcuts](docs/accessibility.md).
 - Platform-specific settings/data directories, update notifications, and release notes.
 
 </details>
@@ -261,62 +238,34 @@ Inspect record flags, current moves, and permission indicators, with staged bulk
 
 </details>
 
-These are headless renders of the real Avalonia views, captured on 2026-10-03. The lead frames use a copy of the checked-in Z-A save, with its Alpha Machamp made Shiny in memory for the demonstration. Core legality checks remain enabled and pass. Auxiliary editors use synthetic data. No private save data was used.
-
-The [screenshot guide](docs/screenshots/README.md) explains how to regenerate the images without opening a desktop window.
+Headless renders of the real Avalonia views using public/synthetic fixtures (no private save data). See the [screenshot guide](docs/screenshots/README.md) for provenance and how to regenerate them.
 
 ## Building from source
 
 <details>
-<summary><strong>Developers — build, run, test and publish</strong></summary>
+<summary><strong>Developers — build, run, and test</strong></summary>
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Git:
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and Git:
 
 ```bash
 git clone https://github.com/realgarit/PKHeX-Avalonia.git
 cd PKHeX-Avalonia
-dotnet restore PKHeX.sln
 dotnet build PKHeX.sln -c Release
 dotnet run --project PKHeX.Avalonia/PKHeX.Avalonia.csproj -c Release --no-build
-```
-
-Run tests after building:
-
-```bash
 dotnet test PKHeX.sln -c Release --no-build
 ```
 
-Publish a self-contained build, for example Windows x64:
-
-```bash
-dotnet publish PKHeX.Avalonia/PKHeX.Avalonia.csproj -c Release -r win-x64 --self-contained true -o artifacts/win-x64
-```
-
-Other release targets are `linux-x64`, `osx-arm64`, and `osx-x64`. Installers, DMGs, and AppImages require the additional steps in the [packaging guide](docs/packaging.md).
+See the [development guide](docs/development.md) for architecture, test suites, and publishing, and the [packaging guide](docs/packaging.md) for installers, DMGs, AppImages, and Flatpaks.
 
 </details>
 
-## Project structure and contributing
+## Contributing
 
-<details>
-<summary><strong>Contributors — architecture and contribution rules</strong></summary>
+The solution uses a six-project Clean Architecture split around the byte-for-byte `PKHeX.Core` mirror and vendored `PKHeX.AutoMod` engine. Contributions go through feature branches and pull requests (CI owns `<UIVersion>`; never edit it in a PR).
 
-| Project | Responsibility | Project dependencies |
-|---|---|---|
-| `PKHeX.Core` | Upstream save, Pokémon, encounter, and legality logic; mirrored byte-for-byte | None |
-| `PKHeX.Application` | Framework-independent use cases and interfaces | Core |
-| `PKHeX.Infrastructure` | Files, settings, backups, updates, legalization, LiveHeX | Application, Core, AutoMod |
-| `PKHeX.Presentation` | ViewModels and localization; no Avalonia dependency | Application, Core |
-| `PKHeX.Avalonia` | Desktop host, composition root, views, controls, themes | Core, Application, Infrastructure, Presentation |
-| `PKHeX.AutoMod` | Vendored Auto-Legality Mod engine | Core |
-
-Tests cover Core behavior, Avalonia controls/ViewModels, headless rendering, and architecture boundaries. Builds and tests target Windows, macOS, and Linux.
-
-Shared repository instructions are in [AGENTS.md](AGENTS.md). Contributions go through branches and pull requests. Keep consumer changes outside the Core mirror, add user-facing strings to all ten language resources, and include relevant regression coverage. CI owns the application version bump; do not edit `UIVersion` in a PR.
-
-Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [development guide](docs/development.md).
-
-</details>
+- [CONTRIBUTING.md](CONTRIBUTING.md) — UI translations across all ten language catalogs.
+- [Development guide](docs/development.md#clean-architecture-layer-map) — project layering, tests, upstream sync, and release conventions.
+- [AGENTS.md](AGENTS.md) — shared repository instructions and guardrails.
 
 ## Community
 
