@@ -76,9 +76,19 @@ Guardrail tests that fail locally (and in `full-check.yml`) if ignored:
 - **Automation tooling:** `.claude/` hooks/agents and `.codex/` hooks/agents are committed tooling (changes go via branch + PR). Keep `.claude/worktrees/`, `.claude/settings.local.json`, and `.claude/scheduled_tasks.lock` gitignored.
 - **Session continuity:** Before ending substantial work in any agent tool, record durable context (decisions, gotchas, resumable state) under Working notes below; move older entries to [docs/working-notes-archive.md](docs/working-notes-archive.md) when needed so `AGENTS.md` stays concise.
 
+<!-- agent-hybridization: v2 -->
+## Cross-agent conventions
+
+- This file (`AGENTS.md`) is the single source of truth for always-on agent instructions in this repo (AAIF open standard). Tool-specific pointer files (`CLAUDE.md`, `.github/copilot-instructions.md`, `GEMINI.md` if present) are pointers only — never duplicate content into them. Keep this file focused on **non-discoverable** facts and well under 24 KB (Antigravity per-file budget) / 32 KiB (Codex default cap).
+- Shared repository skills live in `.agents/skills/` (one folder per skill with a `SKILL.md` per the `agentskills.io` open standard). Codex, GitHub Copilot, Cursor, Google Antigravity, and Gemini CLI scan `.agents/skills/`. Claude Code scans `.claude/skills/` natively — keep any `.claude/skills/` compatibility bridge pointer-only or generated from `.agents/skills/`; never maintain two independent sources. New shared skills always go in `.agents/skills/`.
+- Path-scoped rules (e.g., `.claude/rules/`, `.agents/rules/`, `.github/instructions/`, `.cursor/rules/`) stay scoped to their file globs rather than being flattened into root `AGENTS.md`.
+- Local/personal overrides (`AGENTS.override.md`, `CLAUDE.local.md`, `.claude/settings.local.json`) belong outside shared instructions.
+- MCP server configs vary by tool (`.mcp.json`, `.cursor/mcp.json`, `.github/mcp.json`/`.vscode/mcp.json`, `.codex/config.toml`, `.gemini/settings.json`). Keep server definitions aligned when modifying them.
+- Session continuity across tools: before ending substantial work in ANY tool, record durable context (decisions, gotchas, resumable state) in "Working notes" below or fold it into the relevant section above.
+
 ## Working notes
 
-> Historical session notes from before November 2026 live in [docs/working-notes-archive.md](docs/working-notes-archive.md).
+<!-- Any agent: keep at most 5–10 short dated bullets (YYYY-MM-DD — note). Prune stale notes, fold durable rules into sections above, or spill longer logs to .agents/notes/ or docs/ so AGENTS.md stays lean. -->
 
 - 2026-12-13 — Code & doc cleanup rally: archived pre-November 2026 working notes to `docs/working-notes-archive.md`, removed obsolete `docs/superpowers/` density docs, corrected outdated doc/skill/reviewer references (`Options → Language` → `Help → Language`, 10 locale files, Dark/Light themes, capability-registry menu wiring, 6-project diagram with `PKHeX.AutoMod`, 2026-12-10 CI split), removed 7 superseded editor stubs (`AccessorEditor`, `BoxExporter`, `BoxListEditor`, `DatabaseEditor`, `EncountersEditor`, `EventWorkEditor`, `ReportViewModel`), their 31 orphan locale keys across all 10 JSON catalogs (keeping `EventWorkEditor_WorkValueLabel` used by `CategorizedEventEditor.axaml`), and 25 unreferenced legacy style selectors in `Theme.axaml`/`ControlSystem.axaml`.
 - 2026-12-10: CI is hosting only (owner's decision for all his repositories). `ci.yml` is one Ubuntu build without tests, the Flatpak build runs in the release and by hand, and the old matrix is `full-check.yml`. Run the checks on your machine before a PR. CI will not catch a failing test. Dependabot merges every minor and patch update by itself now; major updates wait for a person.
