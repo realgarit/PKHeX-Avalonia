@@ -23,8 +23,6 @@ Scripts/flathub-screenshots/** text eol=lf
 *.rtf  diff=astextplain
 *.RTF  diff=astextplain
 Tests/PKHeX.Avalonia.Tests/Fixtures/RaidEvents/** binary
-.claude/hooks/** text eol=lf
-.codex/hooks/** text eol=lf
 .github/scripts/** text eol=lf
 packaging/flatpak/** text eol=lf
 Tests/PKHeX.Avalonia.Render.Tests/VisualRegression/Baselines/** binary
