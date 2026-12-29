@@ -178,7 +178,7 @@ public sealed class LinuxDesktopIntegrationService : ILinuxDesktopIntegrationSer
             // argument to env instead, so %% is expanded before the AppImage path is resolved.
             .AppendLine($"Exec=/usr/bin/env -- {LinuxDesktopEntry.QuoteExec(execPath)}")
             .AppendLine($"TryExec={LinuxDesktopEntry.EscapeValue(execPath)}")
-            .AppendLine("Categories=Utility;")
+            .AppendLine("Categories=Game;GameTool;Utility;")
             .AppendLine("Terminal=false")
             .AppendLine("StartupWMClass=PKHeX.Avalonia");
         if (iconInstalled)

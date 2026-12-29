@@ -320,7 +320,7 @@ Comment=Pokémon save file editor
 Exec=/usr/bin/env -- $ESCAPED_EXEC
 TryExec=$ESCAPED_TRYEXEC
 Icon=$DESKTOP_ID
-Categories=Utility;
+Categories=Game;GameTool;Utility;
 Terminal=false
 StartupWMClass=PKHeX.Avalonia
 EOF
