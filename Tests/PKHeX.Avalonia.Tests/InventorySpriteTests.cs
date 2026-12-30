@@ -67,11 +67,15 @@ public class InventorySpriteTests
         AssertAsset(actual, $"Big_Items.bitem_{asset}.png");
     }
 
-    [Fact]
-    public void ArtworkOnlyItem_LoadsExistingArtwork()
+    [Theory]
+    [InlineData(1883)]
+    [InlineData(2563)]
+    [InlineData(2567)]
+    [InlineData(2649)]
+    public void ArtworkOnlyItem_LoadsExistingArtwork(int id)
     {
-        using var actual = new SpriteLoader().GetItemSprite(2563, EntityContext.Gen9a, GameVersion.ZA);
-        AssertAsset(actual, "Artwork_Items.aitem_2563.png");
+        using var actual = new SpriteLoader().GetItemSprite(id, EntityContext.Gen9a, GameVersion.ZA);
+        AssertAsset(actual, $"Artwork_Items.aitem_{id}.png");
     }
 
     [Fact]
