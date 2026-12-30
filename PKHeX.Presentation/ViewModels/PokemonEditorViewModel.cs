@@ -1244,11 +1244,10 @@ public partial class PokemonEditorViewModel : ViewModelBase
 
         if (_haXMode)
             ApplyHaXStats();
+        else if (!verbatim)
+            _pk.ResetPartyStats();
 
-        var prepared = _pk.Clone();
-        if (!_haXMode && !verbatim)
-            prepared.ResetPartyStats();
-        return prepared;
+        return _pk.Clone();
     }
 
     [RelayCommand]
