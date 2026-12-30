@@ -96,12 +96,11 @@ byte-for-byte rule) is documented in
 
 ## UIVersion (SemVer) convention — CI owns the bump
 
-`Directory.Build.props`'s `<UIVersion>` tracks Avalonia-layer releases independently of
-`PKHeX.Core`'s own `<Version>`.
+Avalonia releases are versioned independently of `PKHeX.Core`'s `<Version>`.
+The `<UIVersion>` in `Directory.Build.props` is the fallback for developer builds.
 
-**Do not edit `<UIVersion>` in a pull request.** `.github/workflows/release.yml` owns it. When it
-runs, it resolves the next version, writes it into `Directory.Build.props`, commits, tags and
-publishes — all in one run.
+**Do not edit `<UIVersion>` in a pull request.** The release workflow tags an existing commit on
+`main` and passes the tag's version to each build. It does not commit or push to `main`.
 
 ### Release cadence: one release per round
 
@@ -139,16 +138,15 @@ auto-merged all four with **zero conflict**. Four distinct fixes shipped under o
 because the workflow then triggered on `paths: [Directory.Build.props]`, the three later merges
 produced no net change to that file and never triggered a release at all. A conflict-resolution
 rule cannot help, because no conflict ever occurs. A tag either exists on the remote or it does
-not, and `git push --atomic` makes claiming one a single server-side check.
+not, and the non-force tag push refuses to replace an existing tag.
 
 Bump, tag, build and publish happen in **one** run: a `GITHUB_TOKEN` push does not trigger
-downstream workflows, so a second run can never be relied on to pick the bump commit up.
+downstream workflows, so a second run cannot be relied on to build a newly pushed tag.
 
 ### Previewing a release without cutting one
 
 `workflow_dispatch` takes a `dry_run` boolean (default `true`). It resolves and prints the PR, the
-matched rule, the current tag and the next version, then stops before writing, committing, tagging
-or releasing:
+matched rule, the current tag and the next version, then stops before tagging or releasing:
 
 ```bash
 gh workflow run release.yml --ref <branch> -f dry_run=true

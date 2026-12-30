@@ -32,7 +32,7 @@
       "name": "pkhex-avalonia",
       "buildsystem": "simple",
       "build-commands": [
-        "dotnet publish PKHeX.Avalonia/PKHeX.Avalonia.csproj -c Release -r linux-x64 --no-self-contained -p:PublishSingleFile=false -p:NuGetAudit=false --source ./nuget-sources --source /usr/lib/sdk/dotnet10/nuget/packages -o /app/lib/pkhex-avalonia",
+        "dotnet publish PKHeX.Avalonia/PKHeX.Avalonia.csproj -c Release -r linux-x64 --no-self-contained -p:PublishSingleFile=false -p:NuGetAudit=false -p:UIVersion=@VERSION@ --source ./nuget-sources --source /usr/lib/sdk/dotnet10/nuget/packages -o /app/lib/pkhex-avalonia",
         "bash packaging/flatpak/install-assets.sh @VERSION@ @SOURCE_REVISION@ @RELEASE_DATE@"
       ],
       "sources": [

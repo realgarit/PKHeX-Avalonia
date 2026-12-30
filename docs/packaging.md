@@ -392,6 +392,10 @@ and the app window keep the original raster icon. The MetaInfo template also set
 Flathub brand colors (light `#f6a3a3`, dark `#7d1717`) and the input and screen-size
 hints that Flathub shows as hardware support.
 
+Release builds use the same tag-derived `UIVersion` for the downloadable Flatpak
+and the macOS artifacts that Homebrew installs. A local Flatpak build uses the
+developer version unless `prepare-flatpak.py` receives `--version X.Y.Z`.
+
 Flathub follows every GitHub release. After `release.yml` publishes a release, its
 `flathub-publish` job (`.github/workflows/flathub-publish.yml`) renders
 `packaging/flatpak/flathub/io.github.realgarit.PKHeX-Avalonia.yaml.in` for the new
@@ -417,6 +421,8 @@ Flathub moderators review permission changes, so such a change goes through a
 pull request in the Flathub repository with the reason explained, and the template
 here is updated in the same release so the automation matches again afterwards.
 Do not push partial or follow-up fixes to Flathub; collect them into the next release.
+The switch to tag-derived versions requires a one-time reviewed Flathub manifest
+update to pass `-p:UIVersion` to `dotnet publish`.
 
 Flathub reviews listings against its
 [quality guidelines](https://docs.flathub.org/docs/for-app-authors/metainfo-guidelines/quality-guidelines).
