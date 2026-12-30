@@ -136,7 +136,7 @@ public class UiDensityTests
         Assert.All(topLevelContentStacks, stack =>
         {
             Assert.Matches("Spacing=\"[89]\"", stack.Value);
-            Assert.Contains("Margin=\"0,8,0,4\"", stack.Value);
+            Assert.Contains("Margin=\"0,8,10,4\"", stack.Value);
         });
     }
 

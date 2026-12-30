@@ -479,6 +479,13 @@ public partial class PokemonEditorViewModel : ViewModelBase
             TrainerID = _pk.DisplayTID;
             OriginalTrainerGender = _pk.OriginalTrainerGender;
 
+            // Most formats do not store calculated stats for boxed Pokémon.
+            if (_pk.Species != 0 && !_pk.PartyStatsPresent)
+            {
+                var status = _pk.Status_Condition;
+                _pk.ResetPartyStats();
+                _pk.Status_Condition = status;
+            }
             StatHPCurrent = _pk.Stat_HPCurrent;
             StatHPMax = _pk.Stat_HPMax;
             HaXStatHP = _pk.Stat_HPMax;
@@ -590,6 +597,8 @@ public partial class PokemonEditorViewModel : ViewModelBase
             _isLoading = false;
         }
 
+        foreach (var name in StatValuePropertyNames)
+            OnPropertyChanged(name);
         OnPropertyChanged(nameof(IVTotal));
         OnPropertyChanged(nameof(EVTotal));
         OnPropertyChanged(nameof(AVTotal));
@@ -620,6 +629,8 @@ public partial class PokemonEditorViewModel : ViewModelBase
         _abilitySelectionChanged = true;
         UpdateFormArgument();
         UpdateSprite();
+        if (_pk is G3PKM)
+            SyncPidDerivedFields();
         Validate();
     }
 
@@ -643,10 +654,58 @@ public partial class PokemonEditorViewModel : ViewModelBase
             _isLoading = true;
             IsShiny = _pk.IsShiny;
             _isLoading = false;
+            if (_pk.Format == 4 && !_haXMode)
+                _pk.Gender = EntityGender.GetFromPID(_pk.Species, pid);
+            SyncPidDerivedFields();
             OnPropertyChanged(nameof(CharacteristicText));
             UpdateSprite();
             Validate();
         }
+    }
+
+    /// <summary>
+    /// Refreshes the fields that Gen 3 and Gen 4 derive from the PID.
+    /// </summary>
+    private void SyncPidDerivedFields()
+    {
+        if (_pk.Format is not (3 or 4))
+            return;
+
+        _isLoading = true;
+        Nature = (int)_pk.Nature;
+        Gender = _pk.Gender;
+        if (_pk is G3PKM)
+            Form = _pk.Form;
+        _isLoading = false;
+        RecalculateStats();
+    }
+
+    /// <summary>
+    /// Finds a PID for the requested Gen 3 or Gen 4 nature and gender, keeping the
+    /// shiny state, the ability parity and the Unown letter.
+    /// </summary>
+    private void RegenerateLegacyPid(int nature, int gender)
+    {
+        var origin = (GameVersion)OriginGame;
+        // Only the FireRed/LeafGreen generator keeps the letter, which every Gen 3 Unown derives from its PID.
+        if (_pk is G3PKM && Species == (int)Core.Species.Unown)
+            origin = GameVersion.FR;
+        else if (!origin.IsGen3() && !origin.IsGen4())
+            origin = GameVersion.D;
+
+        var singleGender = PersonalInfo.IsSingleGender(_pk.PersonalInfo.Gender);
+        if ((uint)nature < 25 && (singleGender || gender is 0 or 1) && CanGeneratePidForOrigin(origin))
+        {
+            var oldPid = _pk.PID;
+            do
+                _pk.PID = EntityPID.GetRandomPID(Random.Shared, (ushort)Species, (byte)gender, origin, (Nature)nature, (byte)Form, oldPid);
+            while (_pk.IsShiny != IsShiny);
+            if (!singleGender)
+                _pk.Gender = (byte)gender;
+            SyncPidFieldsFromEntity();
+            OnPropertyChanged(nameof(CharacteristicText));
+        }
+        SyncPidDerivedFields();
     }
 
     private void ApplyManualPidAbility()
@@ -761,28 +820,8 @@ public partial class PokemonEditorViewModel : ViewModelBase
         if (_isLoading)
             return;
 
-        if (_pk.Format == 4 && (int)_pk.Nature != value)
-        {
-            var origin = (GameVersion)OriginGame;
-            if (!origin.IsGen3() && !origin.IsGen4())
-                origin = GameVersion.D;
-
-            if (CanGeneratePidForOrigin(origin))
-            {
-                var oldPid = _pk.PID;
-                do
-                    _pk.PID = EntityPID.GetRandomPID(Random.Shared, (ushort)Species, (byte)Gender, origin, (Nature)value, (byte)Form, oldPid);
-                while (_pk.IsShiny != IsShiny);
-                SyncPidFieldsFromEntity();
-                OnPropertyChanged(nameof(CharacteristicText));
-            }
-            else
-            {
-                _isLoading = true;
-                Nature = (int)_pk.Nature;
-                _isLoading = false;
-            }
-        }
+        if (_pk.Format is 3 or 4 && (int)_pk.Nature != value)
+            RegenerateLegacyPid(value, Gender);
 
         RecalculateStats();
         Validate();
@@ -895,6 +934,14 @@ public partial class PokemonEditorViewModel : ViewModelBase
             var targetForm = Form >= 2 && FormList.Any(f => f.Value == value + 2) ? value + 2 : value;
             if (Form != targetForm)
                 Form = targetForm;
+        }
+
+        if ((_pk is G3PKM || (_pk.Format == 4 && !_haXMode)) && EntityGender.GetFromPID((ushort)Species, _pk.PID) != value)
+        {
+            if (value is 0 or 1 && !PersonalInfo.IsSingleGender(_pk.PersonalInfo.Gender))
+                RegenerateLegacyPid(Nature, value);
+            else if (_pk is G3PKM)
+                SyncPidDerivedFields(); // Gen 3 cannot store a gender that the PID does not produce.
         }
 
         Validate();
@@ -1247,6 +1294,8 @@ public partial class PokemonEditorViewModel : ViewModelBase
         else if (!verbatim)
             _pk.ResetPartyStats();
 
+        // Slot writes can skip the checksum refresh, and a stale checksum becomes a Bad Egg in game.
+        _pk.RefreshChecksum();
         return _pk.Clone();
     }
 
@@ -1305,6 +1354,8 @@ public partial class PokemonEditorViewModel : ViewModelBase
         _abilitySelectionChanged = true;
         UpdateFormArgument();
         UpdateSprite(); // sets _pk.Species so the new growth rate is used below
+        if (_pk is G3PKM)
+            SyncPidDerivedFields();
         UpdateTitle();
         OnPropertyChanged(nameof(ExpPercent));
         OnPropertyChanged(nameof(CanOpenTechRecord));

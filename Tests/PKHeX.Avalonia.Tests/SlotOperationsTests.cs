@@ -116,6 +116,24 @@ public class SlotOperationsTests
     }
 
     [Fact]
+    public void VerbatimSetOfEditedPokemonWritesValidChecksum()
+    {
+        var sav = SaveFileFactory.CreateBlankSave(GameVersion.Pt);
+        var (editor, _, _) = TestHelpers.CreateTestViewModel(SaveFileFactory.CreateTestPKM(sav), sav);
+        var service = new SlotService();
+        var vm = CreateViewModel(new Mock<IDialogService>(), service);
+        vm.CurrentSave = sav;
+        vm.CurrentPokemonEditor = editor;
+        editor.IvATK = editor.IvATK == 7 ? 8 : 7;
+
+        service.RequestSet(SlotLocation.FromBox(0, 0), verbatim: true);
+
+        var written = sav.GetBoxSlotAtIndex(0, 0);
+        Assert.Equal(editor.IvATK, written.IV_ATK);
+        Assert.True(written.ChecksumValid);
+    }
+
+    [Fact]
     public void VerbatimClonePreservesInvalidChecksumInsteadOfRepairingIt()
     {
         var sav = new SAV6XY();

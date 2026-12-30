@@ -213,7 +213,7 @@
                             ClipToBounds="True">
                     <TabItem Classes="editor-tab" Header="{loc:Loc PokemonEditor_TabMain}">
                         <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                            <StackPanel Spacing="9" Margin="0,8,0,4" Classes="compact-main-form">
+                            <StackPanel Spacing="9" Margin="0,8,10,4" Classes="compact-main-form">
                                 <Grid ColumnDefinitions="71,*" ><TextBlock Text="{loc:Loc PokemonEditor_Species}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center" /><Border Grid.Column="1"><Grid><controls:FilterableComboBox Classes="compact-select" ItemsSource="{Binding SpeciesList}" SelectedValue="{Binding Species}" HorizontalAlignment="Stretch" Padding="9,5,24,5" AutomationProperties.Name="{loc:Loc PokemonEditor_Species}" /><Path HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Width="10" Height="6" Data="M1 1 L5 5 L9 1" Stroke="{DynamicResource ThemeTextMutedBrush}" StrokeThickness="1" IsHitTestVisible="False" /></Grid></Border></Grid>
                                 <Grid ColumnDefinitions="71,*" ><TextBlock Text="{loc:Loc PokemonEditor_Nickname}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" TextWrapping="Wrap" VerticalAlignment="Center" /><Border Grid.Column="1"><TextBox x:Name="NicknameField" Text="{Binding Nickname}" AutomationProperties.Name="{loc:Loc PokemonEditor_Nickname}" /></Border></Grid>
                                 <Grid ColumnDefinitions="*,12,*">
@@ -263,7 +263,7 @@
                 <!-- Stats Tab -->
                 <TabItem Classes="editor-tab" Header="{loc:Loc PokemonEditor_TabStats}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="8" Margin="0,8,0,4">
+                        <StackPanel Spacing="8" Margin="0,8,10,4">
                         <TextBlock Text="{loc:Loc PokemonEditor_HaXStatsWarning}"
                                    IsVisible="{Binding IsHaXMode}"
                                    Foreground="{DynamicResource ThemeWarningBrush}"
@@ -378,19 +378,19 @@
                         </Border>
                             <StackPanel IsVisible="{Binding ShowHiddenPowerPlanner}" Spacing="4">
                                 <DockPanel>
-                                    <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentHiddenPowerType}" />
-                                    <TextBlock Text="{loc:Loc PKMDatabaseView_HiddenPower}" FontWeight="SemiBold" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentHiddenPowerType}" FontSize="11" />
+                                    <TextBlock Text="{loc:Loc PKMDatabaseView_HiddenPower}" FontSize="11" FontWeight="SemiBold" />
                                 </DockPanel>
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                                    <ComboBox ItemsSource="{Binding HiddenPowerTypes}"
+                                    <ComboBox FontSize="11" PlaceholderText="{loc:Loc PokemonEditor_HiddenPowerChoose}" ItemsSource="{Binding HiddenPowerTypes}"
                                               SelectedValue="{Binding TargetHiddenPowerType}"
                                               SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Text}"
                                               HorizontalAlignment="Stretch"
                                               AutomationProperties.Name="{loc:Loc PKMDatabaseView_HiddenPower}" />
-                                    <Button Grid.Column="1" Content="{loc:Loc EventFlagsEditor_Apply}"
+                                    <Button Grid.Column="1" FontSize="11" VerticalAlignment="Stretch" VerticalContentAlignment="Center" Content="{loc:Loc EventFlagsEditor_Apply}"
                                             Command="{Binding ApplyHiddenPowerCommand}" />
                                 </Grid>
-                                <TextBlock IsVisible="{Binding ShowsIncompatibleHiddenPower}" TextWrapping="Wrap"
+                                <TextBlock IsVisible="{Binding ShowsIncompatibleHiddenPower}" FontSize="11" Foreground="{DynamicResource ThemeTextSecondaryBrush}" TextWrapping="Wrap"
                                            AutomationProperties.LiveSetting="Polite"
                                            Text="{loc:Loc PokemonEditor_HiddenPowerIncompatible}" />
                             </StackPanel>
@@ -423,7 +423,7 @@
                 <!-- Met Tab -->
                 <TabItem Classes="editor-tab" Header="{loc:Loc PokemonEditor_TabMet}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Margin="0,8,0,4" Spacing="8">
+                        <StackPanel Margin="0,8,10,4" Spacing="8">
                             <!-- Origin Game -->
                             <StackPanel>
                                     <TextBlock Classes="form-label" Text="{loc:Loc PokemonEditor_OriginGame}" FontWeight="SemiBold" Margin="0,0,0,4" />
@@ -499,7 +499,7 @@
                 <!-- Moves Tab -->
                 <TabItem Classes="editor-tab" Header="{loc:Loc PokemonEditor_TabMoves}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="8" Margin="0,8,0,4">
+                        <StackPanel Spacing="8" Margin="0,8,10,4">
                             <!-- Current Moves Section -->
                             <StackPanel Spacing="8">
                                 <DockPanel Margin="0,0,0,4">
@@ -589,7 +589,7 @@
                 <!-- OT/Misc Tab -->
                 <TabItem Classes="editor-tab" Header="{loc:Loc PokemonEditor_TabOtMisc}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="8" Margin="0,8,0,4">
+                        <StackPanel Spacing="8" Margin="0,8,10,4">
                             <!-- Original Trainer Card -->
                             <Border Classes="editor-section">
                                 <Grid ColumnDefinitions="*,8,*" RowDefinitions="Auto,Auto,Auto,Auto">
@@ -824,7 +824,7 @@
                 <!-- Contest Tab -->
                 <TabItem Classes="editor-tab" Header="{loc:Loc PokemonEditor_TabContest}" IsVisible="{Binding HasContestStats}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="8" Margin="0,8,0,4">
+                        <StackPanel Spacing="8" Margin="0,8,10,4">
                          <Border Classes="editor-section">
                             <StackPanel Spacing="16">
                                 <TextBlock Text="{loc:Loc PokemonEditor_ContestStats}" FontWeight="Bold" FontSize="16" Opacity="0.6" />
@@ -865,7 +865,7 @@
                 <!-- Memory Tab -->
                 <TabItem Classes="editor-tab" Header="{loc:Loc PokemonEditor_TabMemory}" IsVisible="{Binding HasMemories}">
                     <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="8" Margin="0,8,0,4">
+                        <StackPanel Spacing="8" Margin="0,8,10,4">
                             <Button Content="{loc:Loc PokemonEditor_MemoryEditor}" Command="{Binding OpenMemoryEditorCommand}" HorizontalAlignment="Right" />
                             <!-- OT Memory -->
                             <Border Classes="editor-section">
