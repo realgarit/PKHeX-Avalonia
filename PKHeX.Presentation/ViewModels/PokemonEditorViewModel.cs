@@ -636,6 +636,7 @@ public partial class PokemonEditorViewModel : ViewModelBase
         if (uint.TryParse(value, System.Globalization.NumberStyles.HexNumber, null, out var pid))
         {
             _pk.PID = pid;
+            ApplyManualPidAbility();
             _isLoading = true;
             IsShiny = _pk.IsShiny;
             _isLoading = false;
@@ -643,6 +644,31 @@ public partial class PokemonEditorViewModel : ViewModelBase
             UpdateSprite();
             Validate();
         }
+    }
+
+    private void ApplyManualPidAbility()
+    {
+        if (_haXMode || _pk.Format is not (3 or 4 or 5) || _pk.Version == GameVersion.CXD
+            || _pk is PK5 { HiddenAbility: true } || _pk.PIDAbility is not (0 or 1))
+            return;
+
+        // A manual PID takes precedence over the last ability selection. A Gen 3
+        // species with only one representable slot may still have an odd PID.
+        _abilitySelectionChanged = false;
+        var slot = _pk.PIDAbility;
+        if (CanChooseAbilityIndex(slot))
+        {
+            if (IsGen3AbilityBitException)
+                _pk.AbilityNumber = 1 << slot;
+            else if (_pk is not G3PKM || _pk.AbilityNumber != 1 << slot)
+                _pk.RefreshAbility(slot);
+        }
+
+        _synchronizingAbilityChoice = true;
+        try { Ability = _pk.Ability; }
+        finally { _synchronizingAbilityChoice = false; }
+        AbilityNumber = _pk.AbilityNumber;
+        SynchronizeAbilityChoice(useStoredSlot: true);
     }
 
     partial void OnEncryptionConstantChanged(string value)

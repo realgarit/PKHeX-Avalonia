@@ -16,6 +16,41 @@ namespace PKHeX.Avalonia.Tests;
 public sealed class LegacyAbilityPickerTests
 {
     [Fact]
+    public void ManualFireRedTangelaPid_PreservesPidWithOnlyOneAbilitySlot()
+    {
+        var pk = CreateEntity(3, Species.Ralts, 0, origin: GameVersion.FR);
+        var vm = CreateEditor(pk);
+        vm.Species = (int)Species.Tangela;
+        Assert.Equal(0, Assert.Single(vm.AbilityChoices).Value);
+
+        vm.Pid = "3930DA1B";
+
+        var prepared = RoundTrip(vm.PreparePKM());
+        Assert.Equal(0x3930DA1Bu, prepared.PID);
+        Assert.Equal(1, prepared.AbilityNumber);
+        Assert.Equal((int)Ability.Chlorophyll, prepared.Ability);
+    }
+
+    [Theory]
+    [InlineData(3, Species.Ralts, 0x12345679u)]
+    [InlineData(4, Species.Eevee, 0x12345679u)]
+    [InlineData(5, Species.Eevee, 0x12355678u)]
+    public void ManualPidAfterSelectingAbility_SynchronizesRepresentableLegacySlot(int format, Species species, uint pid)
+    {
+        var pk = CreateEntity(format, species, 1);
+        var vm = CreateEditor(pk);
+        vm.SelectedAbilityIndex = 0;
+
+        vm.Pid = pid.ToString("X8");
+
+        var prepared = RoundTrip(vm.PreparePKM());
+        Assert.Equal(pid, prepared.PID);
+        Assert.Equal(2, prepared.AbilityNumber);
+        Assert.Equal(prepared.PersonalInfo.GetAbilityAtIndex(1), prepared.Ability);
+        Assert.Equal(1, vm.SelectedAbilityIndex);
+    }
+
+    [Fact]
     public void Gen3SingleAbility_OffersOnlyRepresentableSlotAndRejectsSecondSlot()
     {
         var pk = CreateEntity(3, Species.Bulbasaur, 0);
