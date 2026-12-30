@@ -81,6 +81,9 @@
                                     <MenuItem Header="{loc:Loc PartyViewer_SetMenuItem}"
                                               Command="{Binding $parent[UserControl].((vm:PartyViewerViewModel)DataContext).SetSlotCommand}"
                                               CommandParameter="{Binding}" />
+                                    <MenuItem Header="{loc:Loc Slot_SetVerbatim}"
+                                              Command="{Binding $parent[UserControl].((vm:PartyViewerViewModel)DataContext).SetSlotVerbatimCommand}"
+                                              CommandParameter="{Binding}" />
                                     <MenuItem Header="{loc:Loc Slot_MoveToBoxMenuItem}"
                                               Command="{Binding $parent[UserControl].((vm:PartyViewerViewModel)DataContext).MoveToBoxCommand}"
                                               CommandParameter="{Binding}"

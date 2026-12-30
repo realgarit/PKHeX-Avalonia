@@ -53,6 +53,9 @@ public partial class BoxViewer : UserControl
             case SlotClickAction.Set:
                 vm.SetSlotCommand.Execute(slot);
                 break;
+            case SlotClickAction.SetVerbatim:
+                vm.SetSlotVerbatimCommand.Execute(slot);
+                break;
             case SlotClickAction.Delete:
                 vm.DeleteSlotCommand.Execute(slot);
                 break;
@@ -169,10 +172,13 @@ public partial class BoxViewer : UserControl
         button.Classes.Remove("drop-valid");
         button.Classes.Remove("drop-invalid");
 
-        // In-app move/clone between box/party slots (existing behavior).
+        var verbatim = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         if (SlotDragTransfer.IsEditorPayload(e.DataTransfer, vm.SessionId))
         {
-            vm.SetSlotCommand.Execute(destSlot);
+            if (verbatim)
+                vm.SetSlotVerbatimCommand.Execute(destSlot);
+            else
+                vm.SetSlotCommand.Execute(destSlot);
             e.Handled = true;
             return;
         }
@@ -180,7 +186,7 @@ public partial class BoxViewer : UserControl
         var data = SlotDragTransfer.TryGet(e.DataTransfer, vm.SessionId);
         if (data != null)
         {
-            vm.RequestMoveCommand.Execute((data, destSlot, e.KeyModifiers.HasFlag(KeyModifiers.Control)));
+            vm.RequestSlotDrop(data, destSlot, clone: verbatim, verbatim: verbatim);
             e.Handled = true;
             return;
         }

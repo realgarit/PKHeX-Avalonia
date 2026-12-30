@@ -205,6 +205,9 @@
                                         <MenuItem Header="{loc:Loc BoxViewer_SetMenuItem}"
                                                   Command="{Binding $parent[UserControl].((vm:BoxViewerViewModel)DataContext).SetSlotCommand}"
                                                   CommandParameter="{Binding}" />
+                                        <MenuItem Header="{loc:Loc Slot_SetVerbatim}"
+                                                  Command="{Binding $parent[UserControl].((vm:BoxViewerViewModel)DataContext).SetSlotVerbatimCommand}"
+                                                  CommandParameter="{Binding}" />
                                         <MenuItem Header="{loc:Loc Slot_MoveToPartyMenuItem}"
                                                   Command="{Binding $parent[UserControl].((vm:BoxViewerViewModel)DataContext).MoveToPartyCommand}"
                                                   CommandParameter="{Binding}"

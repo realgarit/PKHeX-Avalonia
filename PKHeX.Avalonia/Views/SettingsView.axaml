@@ -56,9 +56,9 @@
                         <TextBlock Text="{loc:Loc Settings_EditorBehavior}" FontSize="13" FontWeight="SemiBold" />
                         <Grid ColumnDefinitions="*,150" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="10">
                             <StackPanel Grid.Row="0" VerticalAlignment="Center" Spacing="2"><TextBlock Text="{loc:Loc Settings_UpdatePokedex}" FontSize="11" FontWeight="Normal" TextWrapping="Wrap" VerticalAlignment="Center" /></StackPanel>
-                            <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Row="0" Grid.Column="1" IsChecked="{Binding SetUpdateDex}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_UpdatePokedex}" ToolTip.Tip="{loc:Loc Settings_UpdatePokedex_Desc}" />
+                            <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Row="0" Grid.Column="1" IsChecked="{Binding SetUpdateDex}" IsEnabled="{Binding !WriteVerbatim}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_UpdatePokedex}" ToolTip.Tip="{loc:Loc Settings_UpdatePokedex_Desc}" />
                             <StackPanel Grid.Row="1" VerticalAlignment="Center" Spacing="2"><TextBlock Text="{loc:Loc Settings_AdaptPKM}" FontSize="11" FontWeight="Normal" TextWrapping="Wrap" VerticalAlignment="Center" /></StackPanel>
-                            <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Row="1" Grid.Column="1" IsChecked="{Binding SetUpdatePKM}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_AdaptPKM}" ToolTip.Tip="{loc:Loc Settings_AdaptPKM_Desc}" />
+                            <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Row="1" Grid.Column="1" IsChecked="{Binding SetUpdatePKM}" IsEnabled="{Binding !WriteVerbatim}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_AdaptPKM}" ToolTip.Tip="{loc:Loc Settings_AdaptPKM_Desc}" />
                             <StackPanel Grid.Row="2" VerticalAlignment="Center" Spacing="2"><TextBlock Text="{loc:Loc Settings_WarnClosingModified}" FontSize="11" FontWeight="Normal" TextWrapping="Wrap" VerticalAlignment="Center" /></StackPanel>
                             <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Row="2" Grid.Column="1" IsChecked="{Binding WarnClosingModified}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_WarnClosingModified}" ToolTip.Tip="{loc:Loc Settings_WarnClosingModified_Desc}" />
                             <StackPanel Grid.Row="3" VerticalAlignment="Center" Spacing="2"><TextBlock Text="{loc:Loc Settings_ForceHaX}" FontSize="11" FontWeight="Normal" TextWrapping="Wrap" VerticalAlignment="Center" /></StackPanel>
@@ -66,6 +66,48 @@
                             <StackPanel Grid.Row="4" VerticalAlignment="Center" Spacing="2"><TextBlock Text="{loc:Loc Settings_AllowBattleTowerTeamSwap}" FontSize="11" FontWeight="Normal" TextWrapping="Wrap" VerticalAlignment="Center" /></StackPanel>
                             <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Row="4" Grid.Column="1" IsChecked="{Binding AllowBattleTowerTeamSwap}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_AllowBattleTowerTeamSwap}" ToolTip.Tip="{loc:Loc Settings_AllowBattleTowerTeamSwap_Desc}" />
                         </Grid>
+                        <Grid ColumnDefinitions="*,150" ColumnSpacing="12" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                            <TextBlock Text="{loc:Loc Settings_WriteVerbatim}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Column="1" IsChecked="{Binding WriteVerbatim}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_WriteVerbatim}" ToolTip.Tip="{loc:Loc Settings_WriteVerbatim_Desc}" />
+                            <TextBlock Grid.Row="1" Text="{loc:Loc Settings_ConditionSlot}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Row="1" Grid.Column="1" IsChecked="{Binding SetConditionSlot}" IsEnabled="{Binding !WriteVerbatim}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_ConditionSlot}" />
+                            <TextBlock Grid.Row="2" Text="{loc:Loc Settings_RefreshChecksum}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <ToggleSwitch FontSize="11" VerticalAlignment="Center" Grid.Row="2" Grid.Column="1" IsChecked="{Binding SetRefreshChecksum}" IsEnabled="{Binding !WriteVerbatim}" OnContent="{loc:Loc Common_On}" OffContent="{loc:Loc Common_Off}" AutomationProperties.Name="{loc:Loc Settings_RefreshChecksum}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border BorderBrush="{DynamicResource ThemeBorderMutedBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,16">
+                    <StackPanel Spacing="{DynamicResource UiDensityViewStackSpacing}">
+                        <TextBlock Text="{loc:Loc Settings_VCTransfer}" FontSize="13" FontWeight="SemiBold" />
+                        <Grid ColumnDefinitions="*,150" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                            <TextBlock Text="{loc:Loc Settings_VCFallbackGen1}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding VirtualConsoleGamesGen1}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Text}" SelectedValue="{Binding VirtualConsoleSourceGen1}" AutomationProperties.Name="{loc:Loc Settings_VCFallbackGen1}" />
+                            <TextBlock Grid.Row="1" Text="{loc:Loc Settings_VCFallbackGen2}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding VirtualConsoleGamesGen2}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Text}" SelectedValue="{Binding VirtualConsoleSourceGen2}" AutomationProperties.Name="{loc:Loc Settings_VCFallbackGen2}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding BankTrainers}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:VirtualConsoleTrainerRow">
+                                    <Border BorderBrush="{DynamicResource ThemeBorderMutedBrush}" BorderThickness="1" Padding="8">
+                                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8" RowSpacing="4">
+                                            <TextBlock Text="{loc:Loc TrainerEditor_TrainerName}" />
+                                            <TextBlock Grid.Column="1" Text="{loc:Loc TrainerEditor_Tid}" />
+                                            <TextBox Grid.Row="1" Text="{Binding TrainerName}" AutomationProperties.Name="{loc:Loc TrainerEditor_TrainerName}" />
+                                            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="65535" FormatString="0" Value="{Binding TrainerId}" AutomationProperties.Name="{loc:Loc TrainerEditor_Tid}" />
+                                            <TextBlock Grid.Row="2" Text="{loc:Loc TrainerEditor_GameLabel}" />
+                                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{loc:Loc TrainerEditor_Language}" />
+                                            <ComboBox Grid.Row="3" HorizontalAlignment="Stretch" ItemsSource="{Binding Games}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Text}" SelectedValue="{Binding Version}" AutomationProperties.Name="{loc:Loc TrainerEditor_GameLabel}" />
+                                            <ComboBox Grid.Row="3" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Languages}" SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Text}" SelectedValue="{Binding Language}" AutomationProperties.Name="{loc:Loc TrainerEditor_Language}" />
+                                            <Button Grid.Row="4" Grid.ColumnSpan="2" Content="{loc:Loc Common_Delete}" Command="{Binding RemoveCommand}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="{loc:Loc Settings_VCAddTrainer}" Command="{Binding AddBankTrainerCommand}" />
                     </StackPanel>
                 </Border>
 <Border x:Name="SlotPreviewSection" BorderBrush="{DynamicResource ThemeBorderMutedBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,16">

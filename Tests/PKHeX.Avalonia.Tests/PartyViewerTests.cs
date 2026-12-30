@@ -203,7 +203,7 @@ public class PartyViewerTests(ITestOutputHelper output)
         SlotLocation? source = null;
         SlotLocation? destination = null;
         var clone = true;
-        slotService.MoveRequested += (from, to, isClone) =>
+        slotService.MoveRequested += (from, to, isClone, _) =>
         {
             source = from;
             destination = to;

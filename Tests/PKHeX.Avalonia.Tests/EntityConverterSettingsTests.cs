@@ -34,6 +34,7 @@ public sealed class EntityConverterSettingsTests : IDisposable
     private readonly GameVersion _originalVirtualConsoleSourceGen2 = EntityConverter.Bank.FallbackSourceGen2;
     private readonly bool _originalRetainMetDateTransfer45 = EntityConverter.RetainMetDateTransfer45;
     private readonly bool _originalIsPreferredTransferVirtualHOME = EntityConverter.IsPreferredTransferVirtualHOME;
+    private readonly VirtualTrainer12[] _originalBankTrainers = [.. EntityConverter.Bank.Trainers];
 
     public void Dispose()
     {
@@ -43,6 +44,8 @@ public sealed class EntityConverterSettingsTests : IDisposable
         EntityConverter.Bank.FallbackSourceGen2 = _originalVirtualConsoleSourceGen2;
         EntityConverter.RetainMetDateTransfer45 = _originalRetainMetDateTransfer45;
         EntityConverter.IsPreferredTransferVirtualHOME = _originalIsPreferredTransferVirtualHOME;
+        EntityConverter.Bank.Trainers.Clear();
+        EntityConverter.Bank.Trainers.AddRange(_originalBankTrainers);
     }
 
     /// <summary>A full set of non-default values, one per <see cref="EntityConverterSettings"/> property.</summary>
@@ -130,8 +133,6 @@ public sealed class EntityConverterSettingsTests : IDisposable
             new LanguageService(),
             UpdateTestDoubles.Coordinator());
 
-        // The Settings screen doesn't (yet) bind Converter to any editable control, so Save() just
-        // re-applies whatever is already sitting on settings.Converter - the same as startup does.
         vm.SaveCommand.Execute(null);
 
         AssertCoreStaticsMatchNonDefault();
@@ -156,6 +157,74 @@ public sealed class EntityConverterSettingsTests : IDisposable
 
         Assert.False(settings.Legality.Game.Gen3.AllowBattleTowerTeamSwap);
         Assert.Same(settings.Legality, ParseSettings.Settings);
+    }
+
+    [Fact]
+    public void SettingsViewModel_VerbatimOverridePreservesIndividualWriteOptions()
+    {
+        var originalFlags = SaveFile.DefaultImportFlags;
+        var settings = new AppSettings
+        {
+            SlotWrite = { WriteVerbatim = true, SetConditionSlot = false, SetRefreshChecksum = false },
+        };
+        var vm = new SettingsViewModel(
+            settings,
+            new FakeSettingsStore(),
+            new Mock<IThemeService>().Object,
+            new Mock<IUiDensityService>().Object,
+            new LanguageService(),
+            UpdateTestDoubles.Coordinator());
+
+        Assert.Equal((true, false, false), (vm.WriteVerbatim, vm.SetConditionSlot, vm.SetRefreshChecksum));
+
+        try
+        {
+            vm.SetRefreshChecksum = true;
+            vm.SaveCommand.Execute(null);
+            Assert.Equal(EntityImportFlags.None, SaveFile.DefaultImportFlags);
+
+            vm.WriteVerbatim = false;
+            vm.SaveCommand.Execute(null);
+            var write = settings.SlotWrite;
+            Assert.Equal((false, false, true), (write.WriteVerbatim, write.SetConditionSlot, write.SetRefreshChecksum));
+            Assert.Equal(EntityImportFlags.Checksum,
+                SaveFile.DefaultImportFlags & (EntityImportFlags.Checksum | EntityImportFlags.Condition));
+        }
+        finally
+        {
+            SaveFile.DefaultImportFlags = originalFlags;
+        }
+    }
+
+    [Fact]
+    public void VirtualConsoleTrainerEditsStayLocalUntilSavedAndUpdateTheBank()
+    {
+        var original = new VirtualTrainer12 { OriginalTrainerName = "RED", Version = GameVersion.RD, TID16 = 12 };
+        var settings = new AppSettings { Converter = { BankTrainers = [original] } };
+        var vm = new SettingsViewModel(settings, new FakeSettingsStore(), new Mock<IThemeService>().Object,
+            new Mock<IUiDensityService>().Object, new LanguageService(), UpdateTestDoubles.Coordinator());
+
+        var row = Assert.Single(vm.BankTrainers);
+        row.TrainerName = "CHANGED";
+        Assert.Equal("RED", Assert.Single(settings.Converter.BankTrainers).OriginalTrainerName);
+        row.RemoveCommand.Execute(null);
+        vm.AddBankTrainerCommand.Execute(null);
+        row = Assert.Single(vm.BankTrainers);
+        row.TrainerName = "KRIS";
+        row.TrainerId = ushort.MaxValue;
+        row.Version = (int)GameVersion.C;
+        row.Language = (int)LanguageID.English;
+        vm.VirtualConsoleSourceGen2 = (int)GameVersion.GD;
+
+        vm.SaveCommand.Execute(null);
+
+        var expected = new VirtualTrainer12
+        {
+            OriginalTrainerName = "KRIS", TID16 = ushort.MaxValue, Version = GameVersion.C, Language = (int)LanguageID.English,
+        };
+        Assert.Equal(expected, Assert.Single(settings.Converter.BankTrainers));
+        Assert.Equal(expected, Assert.Single(EntityConverter.Bank.Trainers));
+        Assert.Equal(GameVersion.GD, EntityConverter.Bank.FallbackSourceGen2);
     }
 
     [Fact]

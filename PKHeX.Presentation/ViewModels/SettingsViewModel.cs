@@ -224,9 +224,12 @@ public partial class SettingsViewModel : ViewModelBase, ICloseableDialog
     [ObservableProperty] private bool _bakPrompt;
 
     // SlotWrite
+    [ObservableProperty] private bool _writeVerbatim;
     [ObservableProperty] private bool _setUpdateDex;
     [ObservableProperty] private bool _setUpdatePKM;
     [ObservableProperty] private bool _setUpdateRecords;
+    [ObservableProperty] private bool _setConditionSlot;
+    [ObservableProperty] private bool _setRefreshChecksum;
     [ObservableProperty] private bool _modifyUnset;
     [ObservableProperty] private bool _warnClosingModified;
 
@@ -286,10 +289,14 @@ public partial class SettingsViewModel : ViewModelBase, ICloseableDialog
         BakEnabled = _settings.Backup.BAKEnabled;
         BakPrompt = _settings.Backup.BAKPrompt;
 
+        WriteVerbatim = _settings.SlotWrite.WriteVerbatim;
+        SetConditionSlot = _settings.SlotWrite.SetConditionSlot;
+        SetRefreshChecksum = _settings.SlotWrite.SetRefreshChecksum;
         SetUpdateDex = _settings.SlotWrite.SetUpdateDex;
         SetUpdatePKM = _settings.SlotWrite.SetUpdatePKM;
         SetUpdateRecords = _settings.SlotWrite.SetUpdateRecords;
         ModifyUnset = _settings.SlotWrite.ModifyUnset;
+        LoadVirtualConsoleSettings();
         WarnClosingModified = _settings.EditorBehavior.WarnClosingModified;
         SlotPreviewEnabled = _settings.SlotHover.Enabled;
         // A hand-edited delay that is not offered shows as the default and is kept unless changed.
@@ -326,10 +333,14 @@ public partial class SettingsViewModel : ViewModelBase, ICloseableDialog
         _settings.Backup.BAKEnabled = BakEnabled;
         _settings.Backup.BAKPrompt = BakPrompt;
 
+        _settings.SlotWrite.WriteVerbatim = WriteVerbatim;
+        _settings.SlotWrite.SetConditionSlot = SetConditionSlot;
+        _settings.SlotWrite.SetRefreshChecksum = SetRefreshChecksum;
         _settings.SlotWrite.SetUpdateDex = SetUpdateDex;
         _settings.SlotWrite.SetUpdatePKM = SetUpdatePKM;
         _settings.SlotWrite.SetUpdateRecords = SetUpdateRecords;
         _settings.SlotWrite.ModifyUnset = ModifyUnset;
+        SaveVirtualConsoleSettings();
         _settings.EditorBehavior.WarnClosingModified = WarnClosingModified;
         _settings.SlotHover.Enabled = SlotPreviewEnabled;
         if (SlotPreviewDelayMs != AppSettings.SlotHoverSettings.DefaultDelayMs || SlotPreviewDelays.Any(o => o.Value == _settings.SlotHover.DelayMs))
