@@ -14,7 +14,8 @@ Everything described here runs automatically on each release. `release.yml` runs
 19:00 UTC daily schedule (when releasable changes exist) or via a manual
 `workflow_dispatch` with `dry_run=false` at the end of a work round — merging to `main`
 does not release immediately. CI resolves the next version from the highest existing `v*`
-git tag, writes `<UIVersion>`, commits, tags, builds, and publishes in a single run (see
+git tag, passes it to every build, then tags the released `main` commit and publishes in a
+single run. It does not commit a version change to `main` (see
 [`development.md`](development.md#release-cadence-one-release-per-round)). The default
 `workflow_dispatch` (`dry_run=true`) only prints what *would* be released. There are no manual
 signing steps — the workflow signs when it can and clearly labels artifacts as unsigned when

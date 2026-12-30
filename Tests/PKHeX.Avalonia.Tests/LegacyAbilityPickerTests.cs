@@ -50,6 +50,89 @@ public sealed class LegacyAbilityPickerTests
         Assert.Equal(1, vm.SelectedAbilityIndex);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Gen3NatureAndGenderEdits_PersistAndKeepShinyStateAndAbility(bool shiny)
+    {
+        var pk = CreateEntity(3, Species.Ralts, 1, shiny: shiny);
+        var vm = CreateEditor(pk);
+        var gender = pk.Gender ^ 1;
+
+        vm.Nature = (int)Nature.Timid;
+        vm.Gender = gender;
+
+        var prepared = RoundTrip(vm.PreparePKM());
+        Assert.Equal(Nature.Timid, prepared.Nature);
+        Assert.Equal(gender, prepared.Gender);
+        Assert.Equal(shiny, prepared.IsShiny);
+        Assert.Equal(pk.AbilityNumber, prepared.AbilityNumber);
+        Assert.Equal(prepared.PID.ToString("X8"), vm.Pid);
+    }
+
+    [Fact]
+    public void Gen3ImpossibleGender_IsRejectedWithoutChangingPid()
+    {
+        var pk = CreateEntity(3, Species.Tangela, 0);
+        pk.Species = (ushort)Species.Chansey;
+        var vm = CreateEditor(pk);
+
+        vm.Gender = 0;
+
+        Assert.Equal(1, vm.Gender);
+        Assert.Equal(pk.PID, vm.PreparePKM().PID);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void ManualLegacyPid_RefreshesDerivedFields(int format)
+    {
+        var pk = CreateEntity(format, Species.Ralts, 1);
+        var vm = CreateEditor(pk);
+
+        vm.Pid = "123456FF";
+
+        var prepared = RoundTrip(vm.PreparePKM());
+        Assert.Equal(0x123456FFu, prepared.PID);
+        Assert.Equal((int)prepared.Nature, vm.Nature);
+        Assert.Equal(prepared.Gender, vm.Gender);
+        Assert.Equal(prepared.Stat_ATK, vm.Stat_ATK);
+    }
+    [Fact]
+    public void Gen4GenderEdit_RegeneratesMatchingPid()
+    {
+        var pk = CreateEntity(4, Species.Ralts, 1);
+        var vm = CreateEditor(pk);
+        var nature = pk.Nature;
+        var gender = pk.Gender ^ 1;
+
+        vm.Gender = gender;
+
+        var prepared = RoundTrip(vm.PreparePKM());
+        Assert.Equal(gender, prepared.Gender);
+        Assert.Equal(gender, EntityGender.GetFromPID(prepared.Species, prepared.PID));
+        Assert.Equal(nature, prepared.Nature);
+    }
+
+    [Fact]
+    public void Gen3Unown_ManualPidSetsLetterAndNatureEditKeepsIt()
+    {
+        var vm = CreateEditor(CreateEntity(3, Species.Unown, 0, origin: GameVersion.FR));
+
+        vm.Pid = "02345679";
+
+        var manual = RoundTrip(vm.PreparePKM());
+        Assert.Equal(0x02345679u, manual.PID);
+        Assert.Equal(manual.Form, vm.Form);
+
+        vm.Nature = ((int)manual.Nature + 1) % 25;
+
+        var edited = RoundTrip(vm.PreparePKM());
+        Assert.Equal(vm.Nature, (int)edited.Nature);
+        Assert.Equal(manual.Form, edited.Form);
+    }
+
     [Fact]
     public void Gen3SingleAbility_OffersOnlyRepresentableSlotAndRejectsSecondSlot()
     {
