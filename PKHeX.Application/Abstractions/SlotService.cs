@@ -40,7 +40,7 @@ public interface ISlotService
     /// <summary>
     /// Event fired when the clipboard PKM should be set to a slot.
     /// </summary>
-    event Action<SlotLocation>? SetRequested;
+    event Action<SlotLocation, bool>? SetRequested;
     
     /// <summary>
     /// Event fired when a slot should be deleted (cleared).
@@ -50,7 +50,7 @@ public interface ISlotService
     /// <summary>
     /// Event fired when a PKM should be moved/swapped between slots.
     /// </summary>
-    event Action<SlotLocation, SlotLocation, bool>? MoveRequested;
+    event Action<SlotLocation, SlotLocation, bool, bool>? MoveRequested;
 
     /// <summary>Event fired when an imported entity should replace a slot.</summary>
     event Func<SlotLocation, PKM, Task>? ReplaceRequested;
@@ -76,10 +76,10 @@ public interface ISlotService
     /// <summary>
     /// Triggers a set request for the given slot.
     /// </summary>
-    void RequestSet(SlotLocation location);
+    void RequestSet(SlotLocation location, bool verbatim = false);
 
     /// <summary>Triggers a set request only for the current save session.</summary>
-    void RequestSet(Guid sessionId, SlotLocation location);
+    void RequestSet(Guid sessionId, SlotLocation location, bool verbatim = false);
     
     /// <summary>
     /// Triggers a delete request for the given slot.
@@ -92,7 +92,7 @@ public interface ISlotService
     /// <summary>
     /// Triggers a move request between two slots.
     /// </summary>
-    void RequestMove(SlotLocation source, SlotLocation destination, bool clone);
+    void RequestMove(SlotLocation source, SlotLocation destination, bool clone, bool verbatim = false);
 
     /// <summary>Invalidates drag payloads from the current save session.</summary>
     void ResetSession();
@@ -103,7 +103,7 @@ public interface ISlotService
     /// <summary>
     /// Triggers a move request only when the payload belongs to the current save session.
     /// </summary>
-    void RequestMove(Guid sessionId, SlotLocation source, SlotLocation destination, bool clone);
+    void RequestMove(Guid sessionId, SlotLocation source, SlotLocation destination, bool clone, bool verbatim = false);
 
     /// <summary>Requests an imported entity replacement only for the current save session.</summary>
     Task RequestReplaceAsync(Guid sessionId, SlotLocation destination, PKM replacement);

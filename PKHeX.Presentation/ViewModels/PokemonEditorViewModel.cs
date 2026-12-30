@@ -1091,7 +1091,9 @@ public partial class PokemonEditorViewModel : ViewModelBase
         Validate();
     }
 
-    public PKM PreparePKM()
+    public PKM PreparePKM() => PreparePKMForSlot(verbatim: false);
+
+    internal PKM PreparePKMForSlot(bool verbatim)
     {
         ApplyMetadata();
         _pk.Species = (ushort)Species;
@@ -1242,10 +1244,11 @@ public partial class PokemonEditorViewModel : ViewModelBase
 
         if (_haXMode)
             ApplyHaXStats();
-        else
-            _pk.ResetPartyStats();
-        
-        return _pk.Clone();
+
+        var prepared = _pk.Clone();
+        if (!_haXMode && !verbatim)
+            prepared.ResetPartyStats();
+        return prepared;
     }
 
     [RelayCommand]

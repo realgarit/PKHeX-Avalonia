@@ -358,6 +358,13 @@ public partial class BoxViewerViewModel : ViewModelBase, IBoxNavigator, ISlotPre
     }
     
     [RelayCommand]
+    private void SetSlotVerbatim(SlotData? slot)
+    {
+        if (slot is not null && IsSessionCurrent())
+            _slotService?.RequestSet(_sessionId, slot.Location, verbatim: true);
+    }
+
+    [RelayCommand]
     private void DeleteSlot(SlotData? slot)
     {
         if (slot is null || slot.IsEmpty || !IsSessionCurrent())
@@ -439,11 +446,14 @@ public partial class BoxViewerViewModel : ViewModelBase, IBoxNavigator, ISlotPre
 
     [RelayCommand]
     private void RequestMove((SlotDragData data, SlotData dest, bool clone) param)
+        => RequestSlotDrop(param.data, param.dest, param.clone, verbatim: false);
+
+    public void RequestSlotDrop(SlotDragData data, SlotData dest, bool clone, bool verbatim)
     {
-        if (_slotService is null || !IsSessionCurrent() || param.data.SessionId != SessionId)
+        if (_slotService is null || !IsSessionCurrent() || data.SessionId != SessionId)
             return;
 
-        _slotService.RequestMove(param.data.SessionId, param.data.Source, param.dest.Location, param.clone);
+        _slotService.RequestMove(data.SessionId, data.Source, dest.Location, clone, verbatim);
     }
 
     /// <summary>Raised when a dropped OS file turns out to be a save file, so the host can open it.</summary>

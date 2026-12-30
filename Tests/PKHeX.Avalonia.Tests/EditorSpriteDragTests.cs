@@ -69,7 +69,7 @@ public class EditorSpriteDragTests
         {
             window.Show(); Pump(window);
             var requests = new List<SlotLocation>();
-            service.SetRequested += requests.Add;
+            service.SetRequested += (location, _) => requests.Add(location);
             var button = view.GetVisualDescendants().OfType<Button>().First(b => b.Tag is SlotData { Slot: 3 });
 
             var stale = SlotDragTransfer.CreateEditor(Guid.NewGuid(), null, null);
@@ -142,7 +142,7 @@ public class EditorSpriteDragTests
         {
             window.Show(); Pump(window);
             var requests = new List<SlotLocation>();
-            service.SetRequested += requests.Add;
+            service.SetRequested += (location, _) => requests.Add(location);
             var button = view.GetVisualDescendants().OfType<Button>().First(b => b.Tag is PartySlotData { Slot: 0 });
 
             var transfer = SlotDragTransfer.CreateEditor(vm.SessionId, null, null);

@@ -13,8 +13,13 @@ public partial class MainWindowViewModel
         else OnBoxViewSlot(location.Box, location.Slot);
     }
 
-    private void OnSetRequested(SlotLocation location)
+    private void OnSetRequested(SlotLocation location, bool verbatim)
     {
+        if (verbatim || _settings.SlotWrite.WriteVerbatim)
+        {
+            SetSlotVerbatim(location);
+            return;
+        }
         if (location.IsParty) OnPartySetSlot(location.Slot);
         else OnBoxSetSlot(location.Box, location.Slot);
     }
@@ -25,10 +30,10 @@ public partial class MainWindowViewModel
         else OnBoxDeleteSlot(location.Box, location.Slot);
     }
 
-    private void OnMoveRequested(SlotLocation source, SlotLocation destination, bool clone)
-        => _ = MoveSlotAsync(source, destination, clone);
+    private void OnMoveRequested(SlotLocation source, SlotLocation destination, bool clone, bool verbatim)
+        => _ = MoveSlotAsync(source, destination, clone, verbatim);
 
-    private async Task MoveSlotAsync(SlotLocation source, SlotLocation destination, bool clone)
+    private async Task MoveSlotAsync(SlotLocation source, SlotLocation destination, bool clone, bool verbatim)
     {
         if (CurrentSave is null || source.Equals(destination))
             return;
@@ -87,13 +92,14 @@ public partial class MainWindowViewModel
                 return;
         }
 
+        var settings = verbatim ? EntityImportSettings.Verbatim : default;
         try
         {
             var token = _undoRedo.ApplyBatch([sourceInfo, destinationInfo], _ =>
             {
                 if (clone)
                 {
-                    WriteSlot(sav, destination, pkSource.Clone());
+                    WriteSlot(sav, destination, pkSource.Clone(), settings);
                     return;
                 }
 
@@ -102,13 +108,13 @@ public partial class MainWindowViewModel
                     // Preserve the established party-compaction behavior. A blank party write is
                     // not equivalent for every save format: DeletePartySlot removes the member and
                     // shifts the remaining party entries left.
-                    WriteSlot(sav, destination, pkSource.Clone());
+                    WriteSlot(sav, destination, pkSource.Clone(), settings);
                     sav.DeletePartySlot(source.Slot);
                     return;
                 }
 
-                WriteSlot(sav, source, pkDest.Clone());
-                WriteSlot(sav, destination, pkSource.Clone());
+                WriteSlot(sav, source, pkDest.Clone(), settings);
+                WriteSlot(sav, destination, pkSource.Clone(), settings);
             });
 
             if (token is null)
@@ -198,12 +204,32 @@ public partial class MainWindowViewModel
 
     private static bool HasSameSlotBytes(PKM slot, byte[] snapshot) => slot.Data.SequenceEqual(snapshot);
 
-    private static void WriteSlot(SaveFile sav, SlotLocation location, PKM pk)
+    private static void WriteSlot(SaveFile sav, SlotLocation location, PKM pk, EntityImportSettings settings = default)
     {
         if (location.IsParty)
-            sav.SetPartySlotAtIndex(pk, location.Slot);
+            sav.SetPartySlotAtIndex(pk, location.Slot, settings);
         else
-            sav.SetBoxSlotAtIndex(pk, location.Box, location.Slot);
+            sav.SetBoxSlotAtIndex(pk, location.Box, location.Slot, settings);
+    }
+
+    private void SetSlotVerbatim(SlotLocation location)
+    {
+        if (CurrentSave is not { } sav || CurrentPokemonEditor is not { } editor || !IsValidSlot(sav, location))
+            return;
+
+        var pk = editor.PreparePKMForSlot(verbatim: true);
+        var slot = CreateSlotInfo(sav, location);
+        if (pk.GetType() != sav.PKMType || !slot.CanWriteTo(sav) || slot.CanWriteTo(sav, pk) != WriteBlockedMessage.None
+            || (location.IsParty && pk.Species == 0))
+        {
+            _ = _dialogService.ShowErrorAsync(T("Slot_IncompatibleFormatTitle"), T("Slot_VerbatimBlocked"));
+            return;
+        }
+
+        slot.WriteTo(sav, pk, EntityImportSettings.Verbatim);
+        BoxViewer?.RefreshCurrentBox();
+        PartyViewer?.RefreshParty();
+        BatchEditor?.RefreshExternalState();
     }
 
     private void OnBoxViewSlot(int box, int slot)

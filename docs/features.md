@@ -118,9 +118,18 @@ Checks GitHub Releases for a newer version and shows what changed. Use **Help �
   files, reusing the same detection/conversion/legality pipeline as the folder import feature.
   Incompatible or unreadable files are rejected with a message dialog rather than crashing or
   silently corrupting a slot.
+- **Set (verbatim)** in the box or party slot menu, or `Ctrl+Shift+Click`, writes the
+  current editor Pokémon without automatic slot changes or format conversion. Hold `Ctrl`
+  when dropping the editor sprite or copying between slots in the same save to use the
+  same write mode. Settings also lets you make verbatim writes the default, or turn off
+  slot adjustments and checksum recalculation individually.
 - **Drag a save file** onto any part of the main window (a slot, the editor panel, or elsewhere)
   to open it, where the desktop backend permits the drop. If an external drop is ignored, use
   **File → Open**. In Flatpak, opening through the portal may be needed to grant file access.
+
+In **Settings → Virtual Console transfer**, add trainer profiles for Generation 1 or 2
+Pokémon. The converter uses these profiles to identify the original game and language
+when possible. Select the fallback games to use when no profile matches.
 
 ## Platform config/data directories
 

@@ -292,9 +292,9 @@ public sealed class DetachedWorkspaceTests
         var deleteCount = 0;
         var moveCount = 0;
         service.ViewRequested += _ => viewCount++;
-        service.SetRequested += _ => setCount++;
+        service.SetRequested += (_, _) => setCount++;
         service.DeleteRequested += _ => deleteCount++;
-        service.MoveRequested += (_, _, _) => moveCount++;
+        service.MoveRequested += (_, _, _, _) => moveCount++;
 
         service.ResetSession();
         service.RequestView(staleSession, SlotLocation.FromBox(0, 0));
@@ -345,9 +345,9 @@ public sealed class DetachedWorkspaceTests
         var party = new PartyViewerViewModel(save, Mock.Of<ISpriteRenderer>(), service, windowService: windows);
         var requestCount = 0;
         service.ViewRequested += _ => requestCount++;
-        service.SetRequested += _ => requestCount++;
+        service.SetRequested += (_, _) => requestCount++;
         service.DeleteRequested += _ => requestCount++;
-        service.MoveRequested += (_, _, _) => requestCount++;
+        service.MoveRequested += (_, _, _, _) => requestCount++;
 
         service.ResetSession();
 
