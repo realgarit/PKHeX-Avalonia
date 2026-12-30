@@ -29,6 +29,109 @@ public partial class PokemonEditorViewModel
     [ObservableProperty]
     private int _hpType;
 
+    public bool ShowHiddenPowerPlanner => _pk.Context is EntityContext.Gen2 or EntityContext.Gen3
+        or EntityContext.Gen4 or EntityContext.Gen5 or EntityContext.Gen6 or EntityContext.Gen7;
+    public IReadOnlyList<ComboItem> HiddenPowerTypes => GameInfo.Strings.HiddenPowerTypes.ToArray()
+        .Select((name, index) => new ComboItem(name, index)).ToArray();
+    public string CurrentHiddenPowerType => GameInfo.Strings.HiddenPowerTypes[HpType];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanApplyHiddenPower), nameof(ShowsIncompatibleHiddenPower))]
+    [NotifyCanExecuteChangedFor(nameof(ApplyHiddenPowerCommand))]
+    private int _targetHiddenPowerType = -1;
+
+    public bool CanApplyHiddenPower => TryPlanHiddenPower(stackalloc int[6]);
+    public bool ShowsIncompatibleHiddenPower => ShowHiddenPowerPlanner
+        && !HiddenPower.IsInvalidType(TargetHiddenPowerType) && !CanApplyHiddenPower;
+
+    private bool TryPlanHiddenPower(Span<int> result)
+    {
+        if (!ShowHiddenPowerPlanner || HiddenPower.IsInvalidType(TargetHiddenPowerType))
+            return false;
+
+        Span<int> current = [IvHP, IvATK, IvDEF, IvSPE, IvSPA, IvSPD];
+        foreach (var iv in current)
+        {
+            if ((uint)iv > _pk.MaxIV)
+                return false;
+        }
+
+        if (_pk is GBPKM gb)
+        {
+            var candidate = (GBPKM)gb.Clone();
+            candidate.HPType = TargetHiddenPowerType;
+            if (candidate.IsShiny != gb.IsShiny || candidate.Gender != gb.Gender || candidate.Form != gb.Form)
+                return false;
+            candidate.GetIVs(result);
+            return true;
+        }
+
+        // Only lower perfect IVs; retain values set deliberately (for example, 0 Speed).
+        var bestChanges = 7;
+        Span<int> candidateIvs = stackalloc int[6];
+        for (var mask = 0; mask < 64; mask++)
+        {
+            var changes = System.Numerics.BitOperations.PopCount((uint)mask);
+            if (changes >= bestChanges)
+                continue;
+            current.CopyTo(candidateIvs);
+            var possible = true;
+            for (var i = 0; i < candidateIvs.Length; i++)
+            {
+                if ((mask & (1 << i)) == 0)
+                    continue;
+                if (candidateIvs[i] != 31)
+                {
+                    possible = false;
+                    break;
+                }
+                candidateIvs[i] = 30;
+            }
+            if (!possible || HiddenPower.GetType(candidateIvs) != TargetHiddenPowerType)
+                continue;
+            candidateIvs.CopyTo(result);
+            bestChanges = changes;
+        }
+        return bestChanges < 7;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanApplyHiddenPower))]
+    private void ApplyHiddenPower()
+    {
+        Span<int> ivs = stackalloc int[6];
+        if (!TryPlanHiddenPower(ivs))
+            return;
+
+        _isLoading = true;
+        try
+        {
+            IvHP = ivs[0];
+            IvATK = ivs[1];
+            IvDEF = ivs[2];
+            IvSPE = ivs[3];
+            IvSPA = ivs[4];
+            IvSPD = ivs[5];
+        }
+        finally { _isLoading = false; }
+        RecalculateStats();
+        Validate();
+        RefreshHiddenPowerPlanner();
+        foreach (var name in StatValuePropertyNames)
+            OnPropertyChanged(name);
+    }
+
+    private static readonly string[] StatValuePropertyNames =
+        [nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE)];
+
+    private void RefreshHiddenPowerPlanner()
+    {
+        HpType = _pk.HPType;
+        OnPropertyChanged(nameof(CurrentHiddenPowerType));
+        OnPropertyChanged(nameof(CanApplyHiddenPower));
+        OnPropertyChanged(nameof(ShowsIncompatibleHiddenPower));
+        ApplyHiddenPowerCommand.NotifyCanExecuteChanged();
+    }
+
     // IVs
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Stat_HP), nameof(Stat_ATK), nameof(Stat_DEF), nameof(Stat_SPA), nameof(Stat_SPD), nameof(Stat_SPE), nameof(IVTotal), nameof(CharacteristicText))]
@@ -281,12 +384,22 @@ public partial class PokemonEditorViewModel
     partial void OnHaXStatSPEChanged(int value) { if (!_isLoading && _haXMode) { ApplyHaXStats(); OnPropertyChanged(nameof(Stat_SPE)); Validate(); } }
 
     // Recalculate once per change, then let NotifyPropertyChangedFor push the new values to the UI.
-    partial void OnIvHPChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
-    partial void OnIvATKChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
-    partial void OnIvDEFChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
-    partial void OnIvSPAChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
-    partial void OnIvSPDChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
-    partial void OnIvSPEChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
+    partial void OnIvHPChanged(int value) => OnIvChanged();
+    partial void OnIvATKChanged(int value) => OnIvChanged();
+    partial void OnIvDEFChanged(int value) => OnIvChanged();
+    partial void OnIvSPAChanged(int value) => OnIvChanged();
+    partial void OnIvSPDChanged(int value) => OnIvChanged();
+    partial void OnIvSPEChanged(int value) => OnIvChanged();
+
+    private void OnIvChanged()
+    {
+        if (_isLoading)
+            return;
+        RecalculateStats();
+        Validate();
+        if (ShowHiddenPowerPlanner)
+            RefreshHiddenPowerPlanner();
+    }
     partial void OnEvHPChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
     partial void OnEvATKChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
     partial void OnEvDEFChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }

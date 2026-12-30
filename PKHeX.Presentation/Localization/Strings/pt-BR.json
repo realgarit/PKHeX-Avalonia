@@ -1963,6 +1963,7 @@
   "PokemonEditor_ColStat": "Status",
   "PokemonEditor_ColBase": "Base",
   "PokemonEditor_ColIVs": "IVs",
+  "PokemonEditor_HiddenPowerIncompatible": "Este tipo requer alterações em outros IVs ou DVs. Edite-os manualmente.",
   "PokemonEditor_MaxIvsTooltip": "Coloca todos os IVs em 31",
   "PokemonEditor_ColEVs": "EVs",
   "PokemonEditor_ClearEvsTooltip": "Zera todos os EVs",
