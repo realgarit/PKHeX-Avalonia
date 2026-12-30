@@ -727,7 +727,37 @@ public partial class PokemonEditorViewModel : ViewModelBase
         Validate();
     }
     partial void OnLevelChanged(int value) { if (!_isLoading) { Exp = Experience.GetEXP((byte)value, _pk.PersonalInfo.EXPGrowth); RecalculateStats(); Validate(); OnPropertyChanged(nameof(CanHyperTrain)); } }
-    partial void OnNatureChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
+    partial void OnNatureChanged(int value)
+    {
+        if (_isLoading)
+            return;
+
+        if (_pk.Format == 4 && (int)_pk.Nature != value)
+        {
+            var origin = (GameVersion)OriginGame;
+            if (!origin.IsGen3() && !origin.IsGen4())
+                origin = GameVersion.D;
+
+            if (CanGeneratePidForOrigin(origin))
+            {
+                var oldPid = _pk.PID;
+                do
+                    _pk.PID = EntityPID.GetRandomPID(Random.Shared, (ushort)Species, (byte)Gender, origin, (Nature)value, (byte)Form, oldPid);
+                while (_pk.IsShiny != IsShiny);
+                SyncPidFieldsFromEntity();
+                OnPropertyChanged(nameof(CharacteristicText));
+            }
+            else
+            {
+                _isLoading = true;
+                Nature = (int)_pk.Nature;
+                _isLoading = false;
+            }
+        }
+
+        RecalculateStats();
+        Validate();
+    }
     partial void OnAbilityChanged(int value)
     {
         if (_isLoading || _synchronizingAbilityChoice) return;
@@ -996,10 +1026,11 @@ public partial class PokemonEditorViewModel : ViewModelBase
         IsShiny = !IsShiny;
     }
 
-    private bool CanRerollPid()
+    private bool CanRerollPid() => CanGeneratePidForOrigin((GameVersion)OriginGame);
+
+    private bool CanGeneratePidForOrigin(GameVersion origin)
     {
         // Match EntityPID's early return before applying any legacy-only constraints.
-        var origin = (GameVersion)OriginGame;
         if (origin is 0 or >= GameVersion.X)
             return true;
 
