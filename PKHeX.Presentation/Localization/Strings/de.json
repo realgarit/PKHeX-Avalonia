@@ -1981,6 +1981,7 @@
   "PokemonEditor_ColStat": "Statuswert",
   "PokemonEditor_ColBase": "Basis",
   "PokemonEditor_ColIVs": "IS",
+  "PokemonEditor_HiddenPowerIncompatible": "Dieser Typ erfordert Änderungen an anderen IS oder DV. Bearbeite sie manuell.",
   "PokemonEditor_MaxIvsTooltip": "Alle IS auf 31 setzen",
   "PokemonEditor_ColEVs": "EP",
   "PokemonEditor_ClearEvsTooltip": "Alle EP löschen",

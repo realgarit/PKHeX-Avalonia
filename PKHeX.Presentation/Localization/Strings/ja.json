@@ -1981,6 +1981,7 @@
   "PokemonEditor_ColStat": "能力",
   "PokemonEditor_ColBase": "種族値",
   "PokemonEditor_ColIVs": "個体値",
+  "PokemonEditor_HiddenPowerIncompatible": "このタイプにするには、ほかの個体値を手動で変更してください。",
   "PokemonEditor_MaxIvsTooltip": "すべての個体値を31に設定",
   "PokemonEditor_ColEVs": "努力値",
   "PokemonEditor_ClearEvsTooltip": "すべての努力値をクリア",

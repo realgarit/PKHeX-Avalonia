@@ -525,7 +525,10 @@ public partial class PokemonEditorViewModel : ViewModelBase
             // Misc
             AbilityNumber = _pk.AbilityNumber;
             SynchronizeAbilityChoice(useStoredSlot: true);
-            HpType = _pk.HPType;
+            TargetHiddenPowerType = -1;
+            OnPropertyChanged(nameof(ShowHiddenPowerPlanner));
+            OnPropertyChanged(nameof(HiddenPowerTypes));
+            RefreshHiddenPowerPlanner();
             IsPokerusInfected = _pk.IsPokerusInfected;
             IsPokerusCured = _pk.IsPokerusCured;
 

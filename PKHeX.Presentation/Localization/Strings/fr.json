@@ -1981,6 +1981,7 @@
   "PokemonEditor_ColStat": "Stat",
   "PokemonEditor_ColBase": "Base",
   "PokemonEditor_ColIVs": "IV",
+  "PokemonEditor_HiddenPowerIncompatible": "Ce type nécessite de modifier d’autres IV ou DV. Modifiez-les manuellement.",
   "PokemonEditor_MaxIvsTooltip": "Régler tous les IV à 31",
   "PokemonEditor_ColEVs": "EV",
   "PokemonEditor_ClearEvsTooltip": "Effacer tous les EV",

@@ -376,6 +376,24 @@
                                 <CheckBox Grid.Row="8" Grid.Column="5" IsChecked="{Binding HyperTrainedSPE, Mode=TwoWay}" IsEnabled="{Binding CanHyperTrain}" IsVisible="{Binding HasHyperTraining}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{Binding HyperTrainedSpeAutomationName}" />
                             </Grid>
                         </Border>
+                            <StackPanel IsVisible="{Binding ShowHiddenPowerPlanner}" Spacing="4">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding CurrentHiddenPowerType}" />
+                                    <TextBlock Text="{loc:Loc PKMDatabaseView_HiddenPower}" FontWeight="SemiBold" />
+                                </DockPanel>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <ComboBox ItemsSource="{Binding HiddenPowerTypes}"
+                                              SelectedValue="{Binding TargetHiddenPowerType}"
+                                              SelectedValueBinding="{Binding Value}" DisplayMemberBinding="{Binding Text}"
+                                              HorizontalAlignment="Stretch"
+                                              AutomationProperties.Name="{loc:Loc PKMDatabaseView_HiddenPower}" />
+                                    <Button Grid.Column="1" Content="{loc:Loc EventFlagsEditor_Apply}"
+                                            Command="{Binding ApplyHiddenPowerCommand}" />
+                                </Grid>
+                                <TextBlock IsVisible="{Binding ShowsIncompatibleHiddenPower}" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite"
+                                           Text="{loc:Loc PokemonEditor_HiddenPowerIncompatible}" />
+                            </StackPanel>
                             <CheckBox Content="{loc:Loc Metadata_IsAlpha}" IsVisible="{Binding HasAlpha}" IsChecked="{Binding IsAlpha}" AutomationProperties.Name="{loc:Loc Metadata_IsAlpha}" />
                             <CheckBox Content="{loc:Loc Metadata_CanGigantamax}" IsVisible="{Binding HasGigantamax}" IsChecked="{Binding CanGigantamax}" AutomationProperties.Name="{loc:Loc Metadata_CanGigantamax}" />
                             <StackPanel IsVisible="{Binding HasDynamaxLevel}" Spacing="4">
