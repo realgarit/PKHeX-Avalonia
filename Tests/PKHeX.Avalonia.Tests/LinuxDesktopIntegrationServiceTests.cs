@@ -70,7 +70,7 @@ public class LinuxDesktopIntegrationServiceTests : IDisposable
         Assert.Contains($"Exec=/usr/bin/env -- {LinuxDesktopEntry.QuoteExec(InstalledApp)}", entry);
         Assert.Contains($"TryExec={LinuxDesktopEntry.EscapeValue(InstalledApp)}", entry);
         Assert.Contains("Icon=io.pkhex.avalonia", entry);
-        Assert.Contains("Categories=Game;GameTool;Utility;", entry);
+        Assert.Contains("Categories=Game;\n", entry.ReplaceLineEndings("\n"));
         Assert.Contains("Terminal=false", entry);
 
         // Desktop databases are refreshed best-effort.
