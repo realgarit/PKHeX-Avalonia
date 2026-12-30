@@ -7,6 +7,9 @@ on:
       source_revision:
         type: string
         required: true
+      release_version:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -31,7 +34,14 @@ jobs:
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y --noninteractive flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 org.freedesktop.Sdk.Extension.dotnet10//25.08
       - name: Prepare source-pinned build
-        run: python3 .github/scripts/prepare-flatpak.py tmp/flatpak
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          args=()
+          if [[ -n "$RELEASE_VERSION" ]]; then
+            args+=(--version "$RELEASE_VERSION")
+          fi
+          python3 .github/scripts/prepare-flatpak.py tmp/flatpak "${args[@]}"
       - name: Build offline and export
         run: |
           flatpak-builder --user --force-clean --repo=tmp/flatpak/repo tmp/flatpak/build tmp/flatpak/io.github.realgarit.PKHeX-Avalonia.json
