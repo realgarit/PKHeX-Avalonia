@@ -97,6 +97,23 @@ public class SpriteStyleTests
         Assert.False(shiny!.Bytes.SequenceEqual(normal!.Bytes), $"Artwork shiny sprite for species {species} fell back to the normal artwork.");
     }
 
+    [Theory]
+    [InlineData(326, 0, 0, "Artwork_Shiny_Sprites.a_326s.png")]   // Grumpig (added in Champions 1.3.0)
+    [InlineData(377, 0, 0, "Artwork_Shiny_Sprites.a_377s.png")]   // Regirock (added in Champions 1.3.0)
+    [InlineData(450, 0, 1, "Artwork_Shiny_Sprites.a_450fs.png")]  // Hippowdon female (updated in Champions 1.3.0)
+    [InlineData(978, 1, 0, "Artwork_Shiny_Sprites.a_978-1s.png")] // Tatsugiri Droopy (added in Champions 1.3.0)
+    public void Loader_Artwork_ChampionsShinyResolvesDedicatedArtwork(ushort species, byte form, byte gender, string expectedResource)
+    {
+        var loader = new SpriteLoader { Style = SpriteStyle.Artwork };
+        using var actual = loader.GetSprite(species, form, gender, 0, true, EntityContext.Gen9);
+        Assert.NotNull(actual);
+
+        using var stream = typeof(SpriteLoader).Assembly.GetManifestResourceStream("PKHeX.Avalonia.Assets.Images." + expectedResource);
+        Assert.NotNull(stream);
+        using var expected = SKBitmap.Decode(stream);
+        Assert.Equal(expected.Bytes, actual!.Bytes);
+    }
+
     [Fact]
     public void Loader_Classic_MissingGen9Species_ReturnsNull()
     {

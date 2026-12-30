@@ -30,7 +30,8 @@ install -m644 packaging/linux/io.pkhex.avalonia.svg \
 install -m644 LICENSE /app/share/licenses/"$app_id"/LICENSE
 install -m644 PKHeX.Avalonia/Assets/ThirdParty/pokesprite-LICENSE.txt \
   /app/share/licenses/"$app_id"/pokesprite-LICENSE.txt
-install -m644 PKHeX.Avalonia/Assets/ThirdParty/za-key-item-sources.md \
+install -m644 PKHeX.Avalonia/Assets/ThirdParty/champions-1.3.0-artwork-sources.md \
+  PKHeX.Avalonia/Assets/ThirdParty/za-key-item-sources.md \
   PKHeX.Avalonia/Assets/ThirdParty/pokesprite-sources.md \
   PKHeX.AutoMod/VENDORED.md /app/share/licenses/"$app_id"/
 desktop-file-validate /app/share/applications/"$app_id".desktop
