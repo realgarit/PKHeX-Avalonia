@@ -87,9 +87,6 @@ def main():
         revision = git(args.source, "rev-parse", "--verify", "--quiet", f"refs/tags/{args.tag}^{{commit}}").decode().strip()
     except subprocess.CalledProcessError:
         sys.exit(f"Tag {args.tag} is not present in {args.source}; fetch the release tags first")
-    props = git(args.source, "show", f"{revision}:Directory.Build.props").decode()
-    if f"<UIVersion>{version}</UIVersion>" not in props:
-        sys.exit(f"{args.tag} does not carry <UIVersion>{version}</UIVersion>; refusing to publish a mismatched version")
     release_date = git(args.source, "show", "-s", "--format=%cs", revision).decode().strip()
 
     # The template comes from the checked-out workflow revision, not from the tag, so a

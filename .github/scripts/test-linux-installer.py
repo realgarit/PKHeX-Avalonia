@@ -69,7 +69,8 @@ else:
                 self.assertEqual(PAYLOAD, app.read_bytes())
                 self.assertTrue(os.access(app, os.X_OK))
                 entry = home / "data/applications/io.pkhex.avalonia.desktop"
-                subprocess.run(["desktop-file-validate", str(entry)], check=True, capture_output=True)
+                validation = subprocess.run(["desktop-file-validate", str(entry)], capture_output=True, text=True)
+                self.assertEqual(0, validation.returncode, validation.stdout + validation.stderr)
                 desktop = Gio.DesktopAppInfo.new_from_filename(str(entry))
                 self.assertTrue(desktop.launch([], None))
                 marker = Path(str(app) + ".launched")

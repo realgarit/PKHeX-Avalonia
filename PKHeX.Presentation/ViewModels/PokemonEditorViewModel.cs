@@ -525,7 +525,10 @@ public partial class PokemonEditorViewModel : ViewModelBase
             // Misc
             AbilityNumber = _pk.AbilityNumber;
             SynchronizeAbilityChoice(useStoredSlot: true);
-            HpType = _pk.HPType;
+            TargetHiddenPowerType = -1;
+            OnPropertyChanged(nameof(ShowHiddenPowerPlanner));
+            OnPropertyChanged(nameof(HiddenPowerTypes));
+            RefreshHiddenPowerPlanner();
             IsPokerusInfected = _pk.IsPokerusInfected;
             IsPokerusCured = _pk.IsPokerusCured;
 
@@ -636,6 +639,7 @@ public partial class PokemonEditorViewModel : ViewModelBase
         if (uint.TryParse(value, System.Globalization.NumberStyles.HexNumber, null, out var pid))
         {
             _pk.PID = pid;
+            ApplyManualPidAbility();
             _isLoading = true;
             IsShiny = _pk.IsShiny;
             _isLoading = false;
@@ -643,6 +647,31 @@ public partial class PokemonEditorViewModel : ViewModelBase
             UpdateSprite();
             Validate();
         }
+    }
+
+    private void ApplyManualPidAbility()
+    {
+        if (_haXMode || _pk.Format is not (3 or 4 or 5) || _pk.Version == GameVersion.CXD
+            || _pk is PK5 { HiddenAbility: true } || _pk.PIDAbility is not (0 or 1))
+            return;
+
+        // A manual PID takes precedence over the last ability selection. A Gen 3
+        // species with only one representable slot may still have an odd PID.
+        _abilitySelectionChanged = false;
+        var slot = _pk.PIDAbility;
+        if (CanChooseAbilityIndex(slot))
+        {
+            if (IsGen3AbilityBitException)
+                _pk.AbilityNumber = 1 << slot;
+            else if (_pk is not G3PKM || _pk.AbilityNumber != 1 << slot)
+                _pk.RefreshAbility(slot);
+        }
+
+        _synchronizingAbilityChoice = true;
+        try { Ability = _pk.Ability; }
+        finally { _synchronizingAbilityChoice = false; }
+        AbilityNumber = _pk.AbilityNumber;
+        SynchronizeAbilityChoice(useStoredSlot: true);
     }
 
     partial void OnEncryptionConstantChanged(string value)
@@ -727,7 +756,37 @@ public partial class PokemonEditorViewModel : ViewModelBase
         Validate();
     }
     partial void OnLevelChanged(int value) { if (!_isLoading) { Exp = Experience.GetEXP((byte)value, _pk.PersonalInfo.EXPGrowth); RecalculateStats(); Validate(); OnPropertyChanged(nameof(CanHyperTrain)); } }
-    partial void OnNatureChanged(int value) { if (!_isLoading) { RecalculateStats(); Validate(); } }
+    partial void OnNatureChanged(int value)
+    {
+        if (_isLoading)
+            return;
+
+        if (_pk.Format == 4 && (int)_pk.Nature != value)
+        {
+            var origin = (GameVersion)OriginGame;
+            if (!origin.IsGen3() && !origin.IsGen4())
+                origin = GameVersion.D;
+
+            if (CanGeneratePidForOrigin(origin))
+            {
+                var oldPid = _pk.PID;
+                do
+                    _pk.PID = EntityPID.GetRandomPID(Random.Shared, (ushort)Species, (byte)Gender, origin, (Nature)value, (byte)Form, oldPid);
+                while (_pk.IsShiny != IsShiny);
+                SyncPidFieldsFromEntity();
+                OnPropertyChanged(nameof(CharacteristicText));
+            }
+            else
+            {
+                _isLoading = true;
+                Nature = (int)_pk.Nature;
+                _isLoading = false;
+            }
+        }
+
+        RecalculateStats();
+        Validate();
+    }
     partial void OnAbilityChanged(int value)
     {
         if (_isLoading || _synchronizingAbilityChoice) return;
@@ -996,10 +1055,11 @@ public partial class PokemonEditorViewModel : ViewModelBase
         IsShiny = !IsShiny;
     }
 
-    private bool CanRerollPid()
+    private bool CanRerollPid() => CanGeneratePidForOrigin((GameVersion)OriginGame);
+
+    private bool CanGeneratePidForOrigin(GameVersion origin)
     {
         // Match EntityPID's early return before applying any legacy-only constraints.
-        var origin = (GameVersion)OriginGame;
         if (origin is 0 or >= GameVersion.X)
             return true;
 

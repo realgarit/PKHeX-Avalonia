@@ -38,7 +38,7 @@ modules:
   - |-
     dotnet publish PKHeX.Avalonia/PKHeX.Avalonia.csproj \
       -c Release -r $RUNTIME --no-self-contained \
-      -p:PublishSingleFile=false -p:NuGetAudit=false \
+      -p:PublishSingleFile=false -p:NuGetAudit=false -p:UIVersion=@VERSION@ \
       -p:SourceRevisionId=@SOURCE_REVISION@ \
       --source ./nuget-sources \
       --source /usr/lib/sdk/dotnet10/nuget/packages \

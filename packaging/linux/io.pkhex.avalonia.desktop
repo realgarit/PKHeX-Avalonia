@@ -4,5 +4,5 @@ Name=PKHeX-Avalonia
 Comment=Pokémon save file editor
 Exec=PKHeX.Avalonia
 Icon=io.pkhex.avalonia
-Categories=Game;GameTool;Utility;
+Categories=Game;
 Terminal=false
