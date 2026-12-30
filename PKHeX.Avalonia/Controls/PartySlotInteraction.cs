@@ -68,6 +68,9 @@ internal static class PartySlotInteraction
             case SlotClickAction.Set:
                 vm.SetSlotCommand.Execute(slot);
                 break;
+            case SlotClickAction.SetVerbatim:
+                vm.SetSlotVerbatimCommand.Execute(slot);
+                break;
             case SlotClickAction.Delete:
                 vm.DeleteSlotCommand.Execute(slot);
                 break;
@@ -171,9 +174,13 @@ internal static class PartySlotInteraction
         button.Classes.Remove("drop-valid");
         button.Classes.Remove("drop-invalid");
 
+        var verbatim = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         if (SlotDragTransfer.IsEditorPayload(e.DataTransfer, vm.SessionId))
         {
-            vm.SetSlotCommand.Execute(destSlot);
+            if (verbatim)
+                vm.SetSlotVerbatimCommand.Execute(destSlot);
+            else
+                vm.SetSlotCommand.Execute(destSlot);
             e.Handled = true;
             return;
         }
@@ -181,7 +188,7 @@ internal static class PartySlotInteraction
         var data = SlotDragTransfer.TryGet(e.DataTransfer, vm.SessionId);
         if (data != null)
         {
-            vm.RequestMoveCommand.Execute((data, destSlot, e.KeyModifiers.HasFlag(KeyModifiers.Control)));
+            vm.RequestSlotDrop(data, destSlot, clone: verbatim, verbatim: verbatim);
             e.Handled = true;
             return;
         }

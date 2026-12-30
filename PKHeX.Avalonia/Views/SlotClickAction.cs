@@ -7,6 +7,7 @@ internal enum SlotClickAction
     None,
     View,
     Set,
+    SetVerbatim,
     Delete,
 }
 
@@ -18,6 +19,9 @@ internal static class SlotClickActionResolver
     /// </summary>
     public static SlotClickAction Resolve(KeyModifiers modifiers)
     {
+        if (modifiers.HasFlag(KeyModifiers.Control | KeyModifiers.Shift))
+            return SlotClickAction.SetVerbatim;
+
         if (modifiers.HasFlag(KeyModifiers.Control))
             return SlotClickAction.View;
 

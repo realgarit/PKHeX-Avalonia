@@ -133,7 +133,7 @@ public class BoxViewerTests(ITestOutputHelper output)
         SlotLocation? source = null;
         SlotLocation? destination = null;
         var clone = true;
-        slotService.MoveRequested += (from, to, isClone) =>
+        slotService.MoveRequested += (from, to, isClone, _) =>
         {
             source = from;
             destination = to;
@@ -159,7 +159,7 @@ public class BoxViewerTests(ITestOutputHelper output)
         sav.SetBoxSlotAtIndex(new PB7 { Species = 25 }, 0, 0);
         var slotService = new SlotService();
         var requestRaised = false;
-        slotService.MoveRequested += (_, _, _) => requestRaised = true;
+        slotService.MoveRequested += (_, _, _, _) => requestRaised = true;
 
         var vm = new BoxViewerViewModel(sav, SpriteMock().Object, slotService);
 

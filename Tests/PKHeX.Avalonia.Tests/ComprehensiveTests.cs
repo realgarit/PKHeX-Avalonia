@@ -489,6 +489,8 @@ public class ComprehensiveTests
             // This selector depends on format/species/slot availability, rather than storing
             // an arbitrary integer. LegacyAbilityPickerTests verifies its serialized result.
             nameof(PokemonEditorViewModel.SelectedAbilityIndex),
+            // Planner input is transient; HiddenPowerPlannerTests covers its serialized IV/DV effects.
+            nameof(PokemonEditorViewModel.TargetHiddenPowerType),
             "HaXStatHP", "HaXStatATK", "HaXStatDEF", "HaXStatSPA", "HaXStatSPD", "HaXStatSPE",
             "Species", "Form", "Ability", "Level", "TargetPKM", "Nature", "Gender",
             "EggLocation", "MetLocation", "MetLevel", "OriginalTrainerGender", "Ball",

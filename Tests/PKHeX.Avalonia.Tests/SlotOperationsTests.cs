@@ -58,7 +58,7 @@ public class SlotOperationsTests
     {
         var method = typeof(MainWindowViewModel).GetMethod("MoveSlotAsync", BindingFlags.NonPublic | BindingFlags.Instance);
         Assert.NotNull(method);
-        return Assert.IsAssignableFrom<Task>(method!.Invoke(vm, [source, destination, clone]));
+        return Assert.IsAssignableFrom<Task>(method!.Invoke(vm, [source, destination, clone, false]));
     }
 
     [Fact]
@@ -94,6 +94,47 @@ public class SlotOperationsTests
         Assert.True(converted || rejected);
         if (rejected)
             dialogServiceMock.Verify(d => d.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+    }
+
+    [Fact]
+    public void VerbatimSetRejectsForeignFormatWithoutWriting()
+    {
+        var sav4 = SaveFileFactory.CreateBlankSave(GameVersion.Pt);
+        var sav3 = SaveFileFactory.CreateBlankSave(GameVersion.E);
+        var (editor, _, _) = TestHelpers.CreateTestViewModel(SaveFileFactory.CreateTestPKM(sav3), sav3);
+        var dialogs = new Mock<IDialogService>();
+        dialogs.Setup(d => d.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
+        var service = new SlotService();
+        var vm = CreateViewModel(dialogs, service);
+        vm.CurrentSave = sav4;
+        vm.CurrentPokemonEditor = editor;
+
+        service.RequestSet(SlotLocation.FromBox(0, 0), verbatim: true);
+
+        Assert.Equal(0, sav4.GetBoxSlotAtIndex(0, 0).Species);
+        dialogs.Verify(d => d.ShowErrorAsync(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
+    }
+
+    [Fact]
+    public void VerbatimClonePreservesInvalidChecksumInsteadOfRepairingIt()
+    {
+        var sav = new SAV6XY();
+        var source = new PK6 { Species = (ushort)Species.Pikachu };
+        source.RefreshChecksum();
+        source.Checksum ^= 1;
+        sav.SetBoxSlotAtIndex(source, 0, 0, EntityImportSettings.Verbatim);
+        var service = new SlotService();
+        var undo = new UndoRedoService();
+        var vm = CreateViewModel(new Mock<IDialogService>(), service, undo);
+        vm.CurrentSave = sav;
+        undo.Initialize(sav);
+
+        service.RequestMove(SlotLocation.FromBox(0, 0), SlotLocation.FromBox(0, 1), clone: true, verbatim: true);
+
+        var original = sav.GetBoxSlotAtIndex(0, 0);
+        var copy = sav.GetBoxSlotAtIndex(0, 1);
+        Assert.Equal(original.Data.ToArray(), copy.Data.ToArray());
+        Assert.False(copy.ChecksumValid);
     }
 
     [Fact]

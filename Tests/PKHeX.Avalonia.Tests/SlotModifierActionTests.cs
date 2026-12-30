@@ -6,6 +6,10 @@ namespace PKHeX.Avalonia.Tests;
 public class SlotModifierActionTests
 {
     [Fact]
+    public void ControlShiftClickSetsVerbatim() =>
+        Assert.Equal(SlotClickAction.SetVerbatim, SlotClickActionResolver.Resolve(KeyModifiers.Control | KeyModifiers.Shift));
+
+    [Fact]
     public void MacOptionModifier_ResolvesToDelete()
     {
         // Avalonia's platform-neutral Alt modifier is macOS's Option (⌥) key.
